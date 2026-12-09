@@ -86,4 +86,4 @@ Set `session_id` to the folder name printed by the collector. This example uses 
 
 The first line records session metadata and counts. Each following line contains one verified trial with its keys, intended fingers, key edges, and camera landmarks. The first key-down in each trial is time zero, and timestamps stay in nanoseconds. Rejected or inconsistent trials are excluded, with counts and validation failures recorded in the header. Missing landmarks stay `null` so a retargeting step can distinguish a tracking dropout from a measured position.
 
-Use the cleaned file for retargeting and keep the source recordings under `captures/`. Camera-to-keypad projection requires a corresponding camera calibration. An export with a null calibration ID contains the original landmark coordinates.
+Commit the cleaned export under `datasets/sessions/` so collaborators can use the same data for retargeting. Keep the source recordings under `captures/`. Camera-to-keypad projection requires a corresponding camera calibration. An export with a null calibration ID contains the original landmark coordinates.

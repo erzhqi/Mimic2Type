@@ -3,7 +3,7 @@
 **Status (update when it changes)**
 
 - **M1 — Demo verified.** The right-hand webcam-to-MuJoCo demo runs. Recording the fingertip targets and joint angles and verifying offline replay are still pending.
-- **M2 — Pilot recorded.** The local export contains 100 validated taps, ten per digit. Camera and keypad calibration, a visual timing check, and a follow-up session with ordered pairs are still pending.
+- **M2 — Pilot recorded.** The dataset contains 100 validated taps, ten per digit. Camera and keypad calibration, a visual timing check, and a follow-up session with ordered pairs are still pending. [Pilot dataset](../datasets/README.md)
 - **M3 — Ready to start setup.** Firmware bring-up and the one-key physical test are pending. This work can proceed alongside the remaining M1 and M2 tasks.
 
 | Item | Value |

@@ -1,5 +1,4 @@
 .venv/
 .m1/
 captures/
-/datasets/sessions/
 __pycache__/
