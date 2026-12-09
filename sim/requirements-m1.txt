@@ -1,0 +1,11 @@
+dora-rs==0.3.13
+dora-rs-cli==0.3.13
+loop-rate-limiters==1.2.0
+mediapipe==0.10.15
+mink==0.0.13
+mujoco==3.3.2
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+pyarrow==20.0.0
+qpsolvers[quadprog]==4.13.0
+quadprog==0.1.14

@@ -1,6 +1,10 @@
 # Mimic2Type: Amazing Hand types on a numpad with a learned controller
 
-**Status (update when it changes):** Planning. This repo holds only this plan and the README. No firmware, host code, configuration, or logs are imported yet.
+**Status (update when it changes)**
+
+- **M1 — Demo verified.** The right-hand webcam-to-MuJoCo demo runs. Recording the fingertip targets and joint angles and verifying offline replay are still pending.
+- **M2 — Pilot recorded.** The local export contains 100 validated taps, ten per digit. Camera and keypad calibration, a visual timing check, and a follow-up session with ordered pairs are still pending.
+- **M3 — Ready to start setup.** Firmware bring-up and the one-key physical test are pending. This work can proceed alongside the remaining M1 and M2 tasks.
 
 | Item | Value |
 | --- | --- |
@@ -9,7 +13,7 @@
 | Keys | USB mechanical numpad, read on the host |
 | Upstream mimic code | [erzhqi/AmazingHand-Mimic](https://github.com/erzhqi/AmazingHand-Mimic) @ `dd7f4ebfb89a8334131c317cdb627b5cfcbd1a09` |
 | Upstream model and tracking demo | [pollen-robotics/AmazingHand](https://github.com/pollen-robotics/AmazingHand), branch `AH-Enhanced-Demo` @ `eb78a9dfa67b1cbba288a021eb21d2b939508b18` |
-| Next step | M1 (simulation mimic) and M2 (capture rig), in parallel |
+| Next step | Begin M3 firmware bring-up, finish M1 recording and replay, and run the M2 calibration and timing check |
 
 ## 1. Goal and scope
 
@@ -45,8 +49,8 @@ The same sequencer, nominal controller, policy, limits, event format, and scorin
 
 | Milestone | Deliverable | Exit check |
 | --- | --- | --- |
-| M1: Simulation mimic | Pollen's webcam → MediaPipe → MuJoCo demo running, with a recorder | Logged landmarks and joint targets replay in the MuJoCo hand. |
-| M2: Labeled capture rig | Webcam plus numpad logging on one clock, camera calibration | A pilot session of taps with key events aligned to video frames. |
+| M1: Simulation mimic | Pollen's webcam → MediaPipe → MuJoCo demo running, with a recorder | Logged fingertip targets reproduce the recorded motor-joint angles in an offline IK replay. |
+| M2: Labeled capture rig | Webcam landmarks plus numpad logging on one clock, camera calibration | A pilot session of taps with key events aligned to timestamped landmarks. |
 | M3: Hardware calibration and scripted baseline | Safe firmware, mounted hand, fixed numpad, scripted controller, test suite | The scripted controller's results on the full test suite are recorded. This is the baseline. |
 | M4: Calibrated MuJoCo keypad | Numpad model, actuator and key parameters fitted to M3 data | Held-out M3 commands give matching press outcomes and timing in simulation and on hardware. |
 | M5: Imitation learning | Retargeted, key-guided demonstrations and a residual policy trained on them | The policy is compared with the scripted baseline in simulation and on the hardware suite. |
@@ -97,26 +101,38 @@ Pollen's demo already connects webcam tracking to the MuJoCo hand. Use the `AH-E
 
 ### How the upstream demo works
 
-- `HandTracking/` uses MediaPipe's older `mp.solutions.hands` API. After a 30-frame calibration with the hand held open, it expresses the index, middle, ring, and thumb fingertips in a wrist-centred frame. The middle fingertip gets a hard-coded +0.04 depth offset.
-- `AHSimulation/` holds the MJCF model exported from CAD with onshape-to-robot. Its closed finger linkages are MuJoCo `connect` equality constraints. Mink solves IK for the four fingertip targets and outputs the angles of the joints `finger1_motor1` through `finger4_motor2`, which correspond to the 8 servos.
+- Mimic2Type reuses Pollen's MediaPipe tracking and calibrates only the right hand. Press Space to collect 30 consecutive complete right-hand frames, or press `q` at the calibration screen to use default offsets. The tracker publishes four processed wrist-relative right fingertips. Save the calibrated offsets along with the stream because Pollen's tracker also applies fixed per-finger offsets.
+- `AHSimulation/` holds the MJCF exported from CAD with onshape-to-robot. Its closed finger linkages use MuJoCo `connect` equality constraints. Mink solves IK for four fingertip targets and outputs the angles of `finger1_motor1` through `finger4_motor2` in radians. The conversion to physical servo units comes in M3.
 - The simulation node only solves IK for poses. It never runs MuJoCo's physics step, so it shows nothing about forces or contact.
-- `dataflow_tracking_simu.yml` runs both nodes in simulation only, with dora-rs.
-- Version limits: the tracking node needs Python 3.12 or older and MediaPipe 0.10.14–0.10.15. Both nodes need `dora-rs` 0.3.11–0.3.13.
+- The upstream dataflow starts both hands and declares `mj_joints_pos`. The right simulation node emits `mj_r_joints_pos`. Mimic2Type's launcher uses the right-hand node, declares the emitted port and `end`, and runs the passive viewer through `mjpython` on macOS. [MuJoCo passive viewer documentation](https://mujoco.readthedocs.io/en/3.3.2/python.html#passive-viewer)
 
 ### Steps
 
-1. **Choose where the camera runs.** The live demo needs a webcam and a display for the MuJoCo viewer. Either connect both to the development machine, or run the live demo on a laptop with a camera. With the laptop option, record there and replay on the development machine without a display, using MuJoCo's offscreen rendering on the GPU.
-2. **Set up the environment on the camera machine.** Clone `pollen-robotics/AmazingHand` at `eb78a9d` and go into `AmazingHand_Enhanced/Demo`. Create the environment with `uv venv --python 3.12`. Install a dora CLI that matches the 0.3.x node package, following dora's installation guide. Rust is only needed for `AHControl`, the real-hardware path, so M1 doesn't need it.
-3. **Run the demo unchanged.**
+1. **Use the camera machine for the live run.** Start in a desktop session with a webcam and display. Use the existing sibling AmazingHand clone to create a detached worktree once. This keeps its `main` checkout available.
+
    ```bash
-   dora up
-   dora build dataflow_tracking_simu.yml --uv
-   dora run dataflow_tracking_simu.yml --uv
+   git -C ../AmazingHand worktree add --detach \
+     ../AmazingHand-enhanced-demo eb78a9dfa67b1cbba288a021eb21d2b939508b18
    ```
-   Hold the right hand open for calibration, then move the fingers and confirm the MuJoCo hand follows. Note any finger that tracks badly. The thumb and the middle fingertip are the likely ones.
-4. **Add a recorder.** Write a dora node that subscribes to `hand_tracker/r_hand_pos` and `r_hand_simulation/mj_joints_pos`. It writes JSONL with host monotonic timestamps in the section 4.1 format. Also save the raw camera video with a timestamp for every frame. The upstream tracker outputs only processed fingertip positions, not all 21 landmarks. With the raw video, a better tracker can be run later without recording again.
-5. **Add offline replay.** Write a script that reads a recording, feeds the fingertip targets through the same Mink IK, and renders an MP4 without a display. Compare the replayed servo angles with the logged live ones. The M1 exit check passes when they match.
-6. **Keep project code in this repo.** Put the recorder and the replay script under `sim/`. Run Pollen's code from a clone pinned at `eb78a9d` instead of copying it in.
+
+2. **Set up the environment from the Mimic2Type root.** On the Apple Silicon development machine, use Homebrew’s framework build of Python 3.12 with MuJoCo 3.3.2. The uv-managed Python build tested here failed to load its Python library through `mjpython`. On Linux, use an available Python 3.12 interpreter.
+
+   ```bash
+   uv venv --python /opt/homebrew/bin/python3.12 .venv
+   uv pip install --python .venv/bin/python -r sim/requirements-m1.txt
+   ```
+
+3. **Run the simulation-only launcher.**
+
+   ```bash
+   .venv/bin/python sim/run_m1.py
+   ```
+
+   Use `--pollen /path/to/worktree` for another checkout at the pinned commit. Dora runs locally and puts logs under `.m1/`. On macOS, run from a desktop terminal and allow camera access when prompted. If OpenCV reports that capture is unauthorized, stop with Ctrl+C, allow Camera access for the launching app in System Settings, and rerun. Open your right palm facing the camera and press Space in the tracking window. Hold it steady until the progress reaches 30 frames. Press `q` at the calibration screen to skip for a quick smoke test. Check that moving the right hand moves all four simulated fingers. Stop with Ctrl+C in the launching terminal.
+
+4. **Add a recorder.** Subscribe to `hand_tracker/r_hand_pos` and `r_hand_simulation/mj_r_joints_pos`. Define M1 JSONL records for processed fingertip targets and eight model joint angles in radians, with monotonic timestamps. Keep the section 4.1 `cmd` record for calibrated servo units. To preserve raw video or all 21 landmarks, instrument the tracker at frame capture. A downstream subscriber only sees the processed tips.
+
+5. **Add offline replay.** Start from the same `zero` keyframe. Record the target used at each IK solve and the corresponding output so replay has the same ordered inputs, offsets, and solver step size. The upstream target, IK, and output events run at different rates. Pairing them by nearest timestamp alone can change the result. Verify numerical agreement in radians before adding optional MP4 rendering.
 
 This produces free-air motion only. It exercises tracking, retargeting, and logging, but it can't teach typing, because no key is pressed.
 
@@ -125,10 +141,10 @@ This produces free-air motion only. It exercises tracking, retargeting, and logg
 Typing demonstrations need key labels, and MediaPipe can't detect a press from video because its depth estimate is weakest at contact. The numpad supplies the labels.
 
 1. Use the same numpad and layout that the robot will use. Prefer a standalone USB mechanical numpad with linear switches (for example, Cherry MX Red: about 45 gf actuation force, 2.0 mm to actuation, 4.0 mm total travel).
-2. Read raw events with `python-evdev` from `/dev/input/event*` (grant access through the `input` group). Scancodes don't depend on NumLock. Ignore auto-repeat events (value 2). Set the event clock to `CLOCK_MONOTONIC`.
+2. For human demonstrations, run the [focused-window capture tool](../capture/README.md) with the webcam and numpad on the same machine. It logs keypad down/up events and frame timestamps on the host monotonic clock. The Linux hardware evaluator can read raw events with `python-evdev` and `CLOCK_MONOTONIC`.
 3. Mount an overhead or oblique webcam, calibrate its intrinsics, and place fiducials around the numpad. Add a palm rest for fixed-hand demonstrations.
 4. Check camera-to-key alignment on a visible tap. Camera frames and key events share the host clock, but the camera's exposure delay, USB polling (often 8 ms), and keyboard debounce still add offsets. Measure them.
-5. Record a pilot: about 20 slow taps per key and a few two-key sequences, across two short sessions. Log which finger was used.
+5. Record about 20 usable slow taps per key across two short sessions. The collector shuffles prompts in balanced blocks, logs the assigned finger, and repeats rejected trials. It keeps landmark clips around accepted taps. Use the [cleaned trial exporter](../capture/README.md#5-export-clean-trials) to validate the clips and write one record per trial. Enable video for short calibration or troubleshooting runs. After isolated capture, use pairs mode for ordered transitions and same-key repeats. Keep an entire session for evaluation.
 6. Undistort and project fingertips into the numpad plane, following PianoMime's preprocessing. The projection is reliable near contact. During approach and release, height is ambiguous and the projection shifts sideways, so lower the weight of those frames and of occluded frames. If one view can't show which finger moved or when it lifted, record a short validation clip from a second view before collecting more. [PianoMime, Appendix A](https://arxiv.org/html/2407.18178#A1)
 
 ## 7. M3: Hardware calibration and scripted baseline
@@ -228,15 +244,16 @@ Before claiming any of these as novel, review the literature more thoroughly tha
 
 M1 and M2 (no servos):
 
-- [ ] Run Pollen's simulation-only tracking dataflow at the pinned commit.
-- [ ] Decide where the webcam and display run (section 5, step 1).
-- [ ] Add the landmark and joint-target recorder, and replay a recording.
-- [ ] Get a USB mechanical numpad. Log raw evdev key events to the section 4.1 format.
-- [ ] Calibrate the webcam and record a short tap session with aligned key events.
+- [x] Run the right-hand simulation using Pollen's tracker and model at the pinned commit.
+- [x] Set up the M1 environment and right-hand launcher on the development Mac.
+- [ ] Add the fingertip and joint-angle recorder, and replay a recording.
+- [x] Record and export 100 isolated USB numpad taps with synchronized landmark and key-event logs.
+- [ ] Calibrate the camera and keypad geometry, then verify camera-to-key timing on a few video-recorded taps.
+- [ ] Record a second session and ordered pairs once M3 identifies the four-key layout.
 
 M3 (servos):
 
 - [ ] Import upstream firmware at the pinned commit and apply the section 7.1 changes.
 - [ ] Confirm servo IDs and directions with the numpad removed, and test the watchdog.
 - [ ] Mount the hand and the indexed numpad. Measure fingertip force, key clearance, and command-to-key delay.
-- [ ] Choose the four keys, run the quick 30-cycle check, then the full test suite. Save raw logs with the calibration and layout IDs.
+- [ ] Run the quick 30-cycle check on one reachable key. Use measured reach and clearance to choose four keys, then run the full test suite. Save raw logs with the calibration and layout IDs.
