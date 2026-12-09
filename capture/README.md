@@ -73,14 +73,17 @@ Join records by trial number and align them by their JSONL timestamps. The colle
 
 ## 5. Export clean trials
 
-Pass the session's `events.jsonl` to the exporter from the repository root.
+Pass the session's `events.jsonl` to the exporter from the repository root. Use the matching [dataset session directory](../datasets/README.md) for the cleaned export.
 
 ```bash
-.venv/bin/python capture/clean_session.py captures/<session-id>/events.jsonl
+session_id=20261209T070023360655Z
+mkdir -p "datasets/sessions/$session_id"
+.venv/bin/python capture/clean_session.py "captures/$session_id/events.jsonl" \
+  --output "datasets/sessions/$session_id/trials.cleaned.jsonl"
 ```
 
-Replace `<session-id>` with the folder name printed by the collector. The command creates `trials.cleaned.jsonl` alongside the capture. Use `--output` with a new path for a second export.
+Set `session_id` to the folder name printed by the collector. This example uses the first ten-digit pilot, whose cleaned export is already in place. Use a new output filename to regenerate the same session. Without `--output`, the exporter writes alongside the capture.
 
 The first line records session metadata and counts. Each following line contains one verified trial with its keys, intended fingers, key edges, and camera landmarks. The first key-down in each trial is time zero, and timestamps stay in nanoseconds. Rejected or inconsistent trials are excluded, with counts and validation failures recorded in the header. Missing landmarks stay `null` so a retargeting step can distinguish a tracking dropout from a measured position.
 
-Use the cleaned file for retargeting. Keep capture sessions and exports under the local `captures/` directory. Camera-to-keypad projection requires a corresponding camera calibration. An export with a null calibration ID contains the original landmark coordinates.
+Use the cleaned file for retargeting and keep the source recordings under `captures/`. Camera-to-keypad projection requires a corresponding camera calibration. An export with a null calibration ID contains the original landmark coordinates.
