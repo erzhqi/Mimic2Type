@@ -6,6 +6,7 @@ solve step as the upstream `tick` handler, so a replay repeats the live solves.
 
 from importlib.metadata import PackageNotFoundError, version
 from importlib.util import module_from_spec, spec_from_file_location
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -17,7 +18,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 POLLEN_REVISION = "eb78a9dfa67b1cbba288a021eb21d2b939508b18"
-DEFAULT_WORKTREE = ROOT.parent / "AmazingHand-enhanced-demo"
+# MIMIC2TYPE_POLLEN overrides the default sibling worktree.
+DEFAULT_WORKTREE = Path(os.environ.get("MIMIC2TYPE_POLLEN", ROOT.parent / "AmazingHand-enhanced-demo"))
 SCHEMA = "mimic2type.m1.v1"
 SIMULATION_LOG = "simulation.jsonl"
 TRACKER_LOG = "tracker.jsonl"

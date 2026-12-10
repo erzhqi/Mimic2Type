@@ -14,7 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 POLLEN_REVISION = "eb78a9dfa67b1cbba288a021eb21d2b939508b18"
-DEFAULT_WORKTREE = ROOT.parent / "AmazingHand-enhanced-demo"
+DEFAULT_WORKTREE = Path(os.environ.get("MIMIC2TYPE_POLLEN", ROOT.parent / "AmazingHand-enhanced-demo"))
 
 
 def check_worktree(worktree):

@@ -5,7 +5,7 @@
 - **M1 — Recorder and replay built.** The launcher records every IK solve, and the offline replay reproduced a synthetic-input recording exactly (0 rad error over 1,887 solves). The exit check still needs a webcam recording on the camera machine (section 5, step 5).
 - **M2 — Pilot recorded, calibration tools built.** The dataset contains 100 validated taps, ten per digit. Tools for camera intrinsics, keypad registration with fiducials, the visual timing check, and fingertip projection are tested on synthetic images. Running them on the capture rig is pending. The ordered-pairs session waits for the M4a layout. [Pilot dataset](../datasets/README.md) · [Calibration guide](../capture/README.md#6-calibrate-the-camera-and-keypad)
 - **M3 — Deferred.** All hardware work waits until the simulation pipeline (M4a, M5, M6) runs end to end. See section 3 for the order.
-- **M4a — Next after M1 and M2.** A provisional MuJoCo keypad and scripted baseline built from datasheet values, with no hardware data.
+- **M4a — In progress, paused at layout selection.** The scene builder, finger pose grid, and kinematic tap checks are written. The mount and layout search has not yet found a four-key layout that passes every clearance check (section 8.1, progress notes). The physics run, scripted baseline, and test suite are not started.
 
 | Item | Value |
 | --- | --- |
@@ -14,7 +14,7 @@
 | Keys | USB mechanical numpad, read on the host |
 | Upstream mimic code | [erzhqi/AmazingHand-Mimic](https://github.com/erzhqi/AmazingHand-Mimic) @ `dd7f4ebfb89a8334131c317cdb627b5cfcbd1a09` |
 | Upstream model and tracking demo | [pollen-robotics/AmazingHand](https://github.com/pollen-robotics/AmazingHand), branch `AH-Enhanced-Demo` @ `eb78a9dfa67b1cbba288a021eb21d2b939508b18` |
-| Next step | On the capture rig: record and replay one webcam run (M1), then calibrate, check timing, and project a session (M2). Start M4a in parallel. |
+| Next step | M4a: rerun the layout search with the bottom-out depth fix and more finalists, then build the physics run and scripted baseline. On the capture rig: finish the M1 and M2 checks. |
 
 ## 1. Goal and scope
 
@@ -222,6 +222,28 @@ M4 has two stages. M4a builds a provisional simulator from datasheet values so M
 - **Scripted baseline.** Write per-key approach, press, and retract targets into a configuration file with a provisional calibration ID. Run the full test suite (section 4.4) in simulation with the sequencer. This is the baseline M5 and M6 must beat in simulation.
 - **Checks.** Confirm that a smaller physics step leaves press and release timing stable. Sweep key force, actuation point, command delay, and mount offset over wide ranges, and record where the baseline starts to fail. These sensitivities show which M3 measurements matter most.
 
+#### M4a progress notes
+
+Code in `sim/`:
+
+- `hand_model.py` builds the scene. Pollen's right hand is mounted palm-down over a 17-key numpad in the keypad frame of `capture/m2_geometry.py`. It adds collision meshes for each finger's distal and proximal shells, and the keycaps are spring-loaded frustums on slide joints. All parameters are provisional, and each value records whether it comes from a datasheet, the pinned upstream code, or an assumption. The motors use STS3032 stall torque (4.5 kg·cm at 6 V), and the servo speed and acceleration come from the upstream firmware. The keys use Cherry MX Red values (45 cN at 2.0 mm, 4.0 mm travel). The preload, servo gain and damping, delays, and keycap shape are assumptions. The passive linkage joints keep Pollen's CAD defaults of 0.1 N·m friction, which dominate the small parts. The scene replaces them with near-zero friction.
+- `hand_model.py` also caches a finger pose grid in `.m4a/` (flexion −0.3…1.4 rad, abduction ±0.8 rad, 0.02 rad steps). Each finger has two motors, so its fingertip moves on a 2-D surface. A tap is a flexion move at fixed abduction, with motor 1 = abduction + flexion and motor 2 = abduction − flexion. The closed linkage has more than one assembly branch. Settling from random poses jumps between branches, so the grid is walked continuously from the `zero` keyframe.
+- `kinematics.py` evaluates taps from the grid without physics. The contact is the lowest point of the distal shell. A tap must descend from 5 mm above the keycap top to 4.5 mm below it, and its path down to the 4 mm bottom-out must stay on the 13 mm keycap top. The checks cover neighbor-keycap clearance, the proximal phalanx, the desk (assumed 30 mm below the keycap tops), the palm, and the gaps to the hovering fingers.
+- `layout_sweep.py` searches palm position, yaw, and pitch, then checks the best layouts. It writes `config/sim-provisional.json` and `results/m4a/layout_sweep.json` only when a layout passes.
+
+Findings so far:
+
+- With the palm level, the thumb hangs about 40 mm below the other fingertips. The fingers reach the keys only from a palm 25–45 mm above the keycaps, and the thumb only from 70–100 mm. A combined layout needs the hand tilted with the fingertips down. Searches settled on 15–35° of pitch toward the fingertips.
+- The thumb's contact rises as it flexes, so the thumb presses by extending.
+- The finger shells are about 21.5 mm wide, more than the 19.05 mm pitch. Adjacent fingers can't use adjacent keys in a row. Layouts now require at least 24 mm between neighboring fingers' keys across the hand. The plan's candidate rows (`4 5 6 +`, `1 2 3 Enter`) are not reachable with one finger per key.
+- The best layouts so far keep the contact path 0.6–2 mm inside the keycap top edge. All fail at least one clearance check. Either a neighbor keycap is closer than 1 mm, or the fingers come within 2 mm of each other. The interrupted run checked clearances only down to the 4 mm bottom-out, not to the commanded 4.5 mm, and kept more layouts. It had not finished.
+- A full search takes 15–25 minutes on this server.
+
+Open choices before continuing:
+
+- If no four-key layout passes, M4a could use three fingers plus the thumb on a key away from the others. It could also accept smaller clearances and let the physics run decide.
+- Keycap shape (flat 13 mm top, 8 mm tall) and desk height strongly affect the margins. Measure them on the real numpad before the M3 bench work.
+
 ### 8.2 M4b: Calibrate the hand to M3 data
 
 - Fit the map from the two servo commands of each finger to its model joints using the M3 sweeps. Start with a linear map. Add a nonlinear one only if held-out sweeps show systematic error.
@@ -302,8 +324,8 @@ M1 and M2 (no servos):
 
 Simulation (M4a, M5, M6):
 
-- [ ] Build the provisional numpad and actuator model with the provisional servo map (section 8.1).
-- [ ] Choose the provisional layout from simulated reach and clearance.
+- [ ] Build the provisional numpad and actuator model with the provisional servo map (section 8.1). Scene and actuator model are written. The servo-unit map and the physics validation are pending.
+- [ ] Choose the provisional layout from simulated reach and clearance. The search runs, but no layout has passed yet (see the M4a progress notes).
 - [ ] Run the scripted baseline through the simulated test suite, and run the physics-step and sensitivity checks.
 - [ ] Retarget the M2 taps, train the residual policy, and compare it with the simulated baseline (M5).
 - [ ] Refine the policy with PPO in the provisional simulator (M6).
