@@ -238,7 +238,7 @@ Findings:
 - The chosen mount reaches `1 2 3 4 5`: the ring finger takes `1 2 3` by sweeping sideways, and the middle finger takes `4 5` by flexing. Palm at (−45, −165, 25) mm, yaw −10°, pitch +5°. The press path stays at least 3.5 mm inside each keycap-top edge. The tightest neighbor-keycap clearance is 0.4 mm (key `1`), and the closest fingers are 2.5 mm apart. This relaxes the 1.0 mm neighbor limit to 0.0 mm. Key `1` uses 1.20 rad of abduction, near the 1.4 rad motor limit, and has no 12 mm lift pose, so its approach pose is its lift pose.
 - The thumb hangs about 40 mm below the other fingertips with the palm level, and its contact rises as it flexes. It is parked and unused.
 - The finger shells are about 21.5 mm wide, more than the 19.05 mm pitch.
-- Keycap shape and desk height strongly affect the margins. Measure them on the real numpad before the M3 bench work.
+- Keycap shape and desk height strongly affect the margins. Measure them on the real numpad before the M3 bench work. Redesign options that address the reach and clearance limits are in section 8.5.
 
 Remaining M4a steps:
 
@@ -261,6 +261,18 @@ Remaining M4a steps:
 ### 8.4 M4b validation
 
 Fit on part of the M3 data and hold out other sweeps and press trials. Replay held-out M3 commands and compare press outcomes, down and up timing, fingertip error near each key, and neighbor-key contacts. Judge position error against each key's measured clearance and travel. Fix actuator, mount, or key parameters when a failure type (for example missed presses or slow releases) appears on hardware but not in simulation. Don't run any M5 or M6 policy on hardware until this matches and the policy has been retrained or re-evaluated in the calibrated simulator.
+
+### 8.5 Hand and mount redesign options (not yet modeled)
+
+M4a found limits that come from the hand's geometry. These options address them. None is simulated or built yet. Test each in the simulator first (modify the model, rebuild the pose grid, rerun `mount_search.py`) before printing anything. Ranked by expected benefit for the effort:
+
+1. **Narrow stylus tip on each finger.** The distal shells are about 21.5 mm wide on a 19.05 mm key pitch. That caused the neighbor-keycap overlap that removed key `6` (about 2 mm) and the 0.4 mm clearance on key `1`. A 6–8 mm tip standing 10–15 mm proud of the shell puts the contact at a known point and keeps the shell out of the key gaps. Add 1–2 mm of compliance (rubber or a flexure) so servo quantization and mount error matter less. This is the cheapest change. It widens margins but does not fix the reach limit.
+2. **A third small actuator per finger that does the pressing.** With two joints, a fingertip moves over a surface, and that surface meets the keycap plane along a curve. This is why no fixed-palm mount reaches more than 6 of the 11 keys, and why one finger reaches a line of keys, not a grid. Over about 40 mm the tip surface is nearly flat (about 2 mm of height change). A short-stroke press axis (a micro servo or solenoid, about 6 mm of travel) would let the two joints position over any key in a region while the third presses. This is the largest change. It adds wiring and firmware and departs from the stock Amazing Hand.
+3. **Finger spacing that matches the key pitch.** The fingertips sit about 39 mm apart, roughly two key pitches. Matching that spacing, or giving the fingers different lengths, would allow adjacent columns without fingers colliding. Re-center each finger's abduction so its keys sit mid-range. Key `1` needs 1.20 rad of the 1.4 rad limit.
+4. **Drop or relocate the thumb.** It hangs about 40 mm below the other fingertips and is parked. Removing it saves weight and clearance checks. A fourth finger in line with the others would add a column.
+5. **Adjustable, indexed mount.** Give the palm bracket adjustable height, pitch, and yaw, with indexing pins to a numpad fixture so remounting is repeatable. The search chose 25 mm height, +5° pitch, and −10° yaw. These will move once measured keycap geometry replaces the assumed one.
+
+Measure the real numpad before relying on any margin: keycap-top width, keycap height, and desk height. All three were assumed (13 mm flat top, 8 mm tall, desk 30 mm below the tops) and strongly affect the margins.
 
 ## 9. M5: Imitation learning
 
