@@ -72,7 +72,7 @@ class HandKinematics:
             out.append(self.body_pos[i, j, f, p] + self.hulls[(f, part)] @ self.body_rot[i, j, f, p].T)
         return np.concatenate(out) + translation
 
-    def press_column(self, f, j, height, depth_mm=PRESS_MM):
+    def press_column(self, f, j, height, depth_mm=PRESS_MM, approach_mm=APPROACH_MM):
         """Fractional flex rows (approach, press) of a tap at abduction column j.
 
         `height` is the palm height (m) above the keycap tops. The contact must
@@ -80,7 +80,7 @@ class HandKinematics:
         column has no such tap.
         """
         z = self.contact[:, j, f, 2] + height
-        target_app, target_press = APPROACH_MM / 1000, depth_mm / 1000
+        target_app, target_press = approach_mm / 1000, depth_mm / 1000
         for order in (range(len(z)), range(len(z) - 1, -1, -1)):
             rows = list(order)
             start = None
@@ -159,19 +159,22 @@ def column_paths(kin, f, height):
     return paths
 
 
-def top_margins(paths, offsets_xy, key_params):
+def top_margins(paths, offsets_xy, key_params, keys=None):
     """Best top margin (mm) per (offset, key) and its column, for one finger.
 
-    offsets_xy: (T, 2) palm x, y (m). Returns margins (T, K) and columns (T, K).
-    The margin uses the bounding box of the contact path below the top.
+    offsets_xy: (T, 2) palm x, y (m). `keys` limits the result to those key names.
+    Returns margins (T, K) and columns (T, K). The margin uses the bounding box
+    of the contact path below the top.
     """
-    halves = np.array([top_half(k, key_params) for k in KEYS]) / 1000      # (K, 2)
+    keys = list(KEYS if keys is None else keys)
+    centers = np.array([geo.key_center(k) for k in keys]) / 1000
+    halves = np.array([top_half(k, key_params) for k in keys]) / 1000      # (K, 2)
     usable = [j for j, path in paths.items() if path[3] * 1000 >= PROXIMAL_MARGIN_MM]
     if not usable:
-        return (np.full((len(offsets_xy), len(KEYS)), -np.inf), np.full((len(offsets_xy), len(KEYS)), -1))
+        return (np.full((len(offsets_xy), len(keys)), -np.inf), np.full((len(offsets_xy), len(keys)), -1))
     boxes = np.array([paths[j][2] for j in usable])                          # (J, 2, 2)
-    rel_lo = boxes[:, None, None, 0] + offsets_xy[None, :, None] - CENTERS[None, None]   # (J, T, K, 2)
-    rel_hi = boxes[:, None, None, 1] + offsets_xy[None, :, None] - CENTERS[None, None]
+    rel_lo = boxes[:, None, None, 0] + offsets_xy[None, :, None] - centers[None, None]   # (J, T, K, 2)
+    rel_hi = boxes[:, None, None, 1] + offsets_xy[None, :, None] - centers[None, None]
     margin = np.min(np.minimum(halves + rel_lo, halves - rel_hi), axis=-1) * 1000      # (J, T, K)
     best = margin.argmax(axis=0)
     return np.take_along_axis(margin, best[None], 0)[0], np.array(usable)[best]

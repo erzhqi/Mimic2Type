@@ -213,6 +213,9 @@ def add_numpad(spec, params):
         joint = body.add_joint(name=f"key_{name}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=[0, 0, 1])
         joint.range = [-key.travel_mm / 1000, 0.0]
         joint.limited = 1
+        # Stiff stops so the key bottoms out at its travel and rests at the top.
+        joint.solref_limit = [2 * params.timestep_s, 1.0]
+        joint.solimp_limit = [0.99, 0.999, 0.0001, 0.5, 2]
         joint.stiffness = key.stiffness
         joint.springref = key.preload_n / key.stiffness
         joint.damping = key.damping
@@ -261,8 +264,8 @@ def zero_state(model, data):
 # mount search only needs rigid transforms.
 
 GRID_STEP = 0.02
-FLEX_RANGE = (-0.3, 1.4)
-ABD_RANGE = (-0.8, 0.8)
+FLEX_RANGE = (-1.2, 1.4)
+ABD_RANGE = (-1.2, 1.2)
 
 
 def shell_hulls(model):
