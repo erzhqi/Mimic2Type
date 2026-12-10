@@ -32,6 +32,8 @@ DISTAL = "parallel_pin_2_x_10__fee063fca0c8b40e46bbc4ffff61d999"
 PROXIMAL = "parallel_pin_2_x_16__da4b7ddbe9d803fe3fbc70f2e822b99b"
 SHELLS = {"distal": ("distal_shell", DISTAL), "proximal": ("proximal_shell", PROXIMAL)}
 FINGER_NAMES = ["index", "middle", "ring", "thumb"]  # finger1..finger4 in Pollen's model
+TYPING_SHELL = ROOT / "hardware" / "typing_finger"
+TYPING_FINGERS = (1, 2)  # middle and ring
 
 
 def finger_body(base, finger):
@@ -227,7 +229,23 @@ def add_numpad(spec, params):
     return base
 
 
-def build_spec(params=None, mount=None, worktree=None, numpad=True):
+def add_typing_shells(spec, params):
+    """Replace the visual shell and add the tip collider in the stock shell frame."""
+    for name in ("typing_shell", "typing_tip"):
+        spec.add_mesh(name=name, file=str(TYPING_SHELL / f"{name}.stl"), scale=[0.001] * 3)
+    for finger in TYPING_FINGERS:
+        body = spec.body(finger_body(DISTAL, finger))
+        visual = next(g for g in body.geoms if g.meshname == "distal_shell" and g.contype == 0)
+        visual.meshname = "typing_shell"
+        body.add_geom(
+            name=f"finger{finger + 1}_typing_tip", type=mujoco.mjtGeom.mjGEOM_MESH,
+            meshname="typing_tip", pos=visual.pos, quat=visual.quat, group=3,
+            contype=1, conaffinity=2, condim=3, mass=0, density=0,
+            friction=[params.contact_friction, 0.005, 0.0001],
+        )
+
+
+def build_spec(params=None, mount=None, worktree=None, numpad=True, typing_shell=False):
     params = params or SimParams()
     mount = mount or Mount()
     spec = mujoco.MjSpec.from_file(str(robot_xml(worktree)))
@@ -239,6 +257,8 @@ def build_spec(params=None, mount=None, worktree=None, numpad=True):
     root.quat = mount.quat()
     set_hand_dynamics(spec, params)
     add_finger_collision(spec, params)
+    if typing_shell:
+        add_typing_shells(spec, params)
     if numpad:
         add_numpad(spec, params)
         light = spec.worldbody.add_light()
@@ -277,13 +297,21 @@ def shell_hulls(model):
             geom = next(g for g in range(model.ngeom)
                         if model.geom_bodyid[g] == body and model.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH
                         and model.mesh(model.geom_dataid[g]).name == mesh)
-            mid = model.geom_dataid[geom]
-            verts = model.mesh_vert[model.mesh_vertadr[mid]:model.mesh_vertadr[mid] + model.mesh_vertnum[mid]]
-            verts = verts[ConvexHull(verts).vertices]
-            rotation = np.zeros(9)
-            mujoco.mju_quat2Mat(rotation, model.geom_quat[geom])
-            hulls[(finger, part)] = verts @ rotation.reshape(3, 3).T + model.geom_pos[geom]
+            hulls[(finger, part)] = geom_hull(model, geom)
+        tip = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"finger{finger + 1}_typing_tip")
+        if tip >= 0:
+            # Keep both components for clearance. Never take a hull of their union.
+            hulls[(finger, "distal")] = np.vstack((hulls[(finger, "distal")], geom_hull(model, tip)))
     return hulls
+
+
+def geom_hull(model, geom):
+    mesh = model.geom_dataid[geom]
+    start = model.mesh_vertadr[mesh]
+    vertices = model.mesh_vert[start:start + model.mesh_vertnum[mesh]]
+    rotation = np.zeros(9)
+    mujoco.mju_quat2Mat(rotation, model.geom_quat[geom])
+    return vertices[ConvexHull(vertices).vertices] @ rotation.reshape(3, 3).T + model.geom_pos[geom]
 
 
 def grid_axes():

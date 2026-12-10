@@ -1,0 +1,5014 @@
+{
+  "mujoco": "3.3.2",
+  "layout_id": "sim-typing-shell-12345",
+  "test_seed": 842,
+  "correction_gate": "no switch edges during the current nominal tap",
+  "sequence_seed": 1169,
+  "summary": {
+    "nominal": {
+      "trials": 30,
+      "scripted": {
+        "exact": 30,
+        "wrong_key_downs": 0,
+        "missing_key_downs": 0,
+        "extra_requested_key_downs": 0,
+        "missing_key_ups": 0,
+        "near_bottom_out_trials": 0
+      },
+      "fixed_deeper": {
+        "exact": 30,
+        "wrong_key_downs": 0,
+        "missing_key_downs": 0,
+        "extra_requested_key_downs": 0,
+        "missing_key_ups": 0,
+        "near_bottom_out_trials": 0
+      },
+      "neural": {
+        "exact": 30,
+        "wrong_key_downs": 0,
+        "missing_key_downs": 0,
+        "extra_requested_key_downs": 0,
+        "missing_key_ups": 0,
+        "near_bottom_out_trials": 0
+      }
+    },
+    "held_out": {
+      "trials": 128,
+      "scripted": {
+        "exact": 93,
+        "wrong_key_downs": 0,
+        "missing_key_downs": 71,
+        "extra_requested_key_downs": 0,
+        "missing_key_ups": 0,
+        "near_bottom_out_trials": 26
+      },
+      "fixed_deeper": {
+        "exact": 128,
+        "wrong_key_downs": 0,
+        "missing_key_downs": 0,
+        "extra_requested_key_downs": 0,
+        "missing_key_ups": 0,
+        "near_bottom_out_trials": 26
+      },
+      "neural": {
+        "exact": 128,
+        "wrong_key_downs": 0,
+        "missing_key_downs": 0,
+        "extra_requested_key_downs": 0,
+        "missing_key_ups": 0,
+        "near_bottom_out_trials": 26
+      }
+    }
+  },
+  "placements": [
+    {
+      "placement": {
+        "x_mm": 0,
+        "y_mm": 0,
+        "z_mm": 0,
+        "spring_scale": 1,
+        "actuation_mm": 2,
+        "gain_scale": 1
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "11",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "12",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "13",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "14",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "15",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "21",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "22",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "23",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "24",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "25",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "31",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "32",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "33",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "34",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "35",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "41",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "42",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "43",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "44",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "45",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "51",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "52",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "53",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "54",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "55",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.13123832666397384,
+        "y_mm": 1.2424304438418412,
+        "z_mm": 2.871797466811657,
+        "spring_scale": 0.866320383994662,
+        "actuation_mm": 1.821211577520786,
+        "gain_scale": 1.1626099725433188
+      },
+      "startup_events": [
+        [
+          "1",
+          "down"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "1",
+          "up"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "511",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 3,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5255",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 4,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "32543",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 5,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": -1.0824455353256137,
+        "y_mm": -0.8322883021146238,
+        "z_mm": -0.1883006871571733,
+        "spring_scale": 1.2199713864151973,
+        "actuation_mm": 2.1857971987615383,
+        "gain_scale": 0.940200761196103
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "215",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3315",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "34113",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": -0.35611679175745126,
+        "y_mm": -0.9041846150430886,
+        "z_mm": 2.4030830555595806,
+        "spring_scale": 1.2510957253177168,
+        "actuation_mm": 1.986395360200722,
+        "gain_scale": 1.1381180953987442
+      },
+      "startup_events": [],
+      "startup_passed": true,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "514",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 3,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3155",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 4,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "11432",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 5,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.5917573132438698,
+        "y_mm": 0.004740062736133144,
+        "z_mm": 0.8823474621422438,
+        "spring_scale": 1.1343134554087342,
+        "actuation_mm": 2.024031136232769,
+        "gain_scale": 1.1445286863280946
+      },
+      "startup_events": [
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "253",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "1331",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "24311",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.49642538573958905,
+        "y_mm": 0.9459560596418122,
+        "z_mm": -1.4732877394596504,
+        "spring_scale": 1.12706249210364,
+        "actuation_mm": 2.1395219467346736,
+        "gain_scale": 0.8686310298507038
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          "2",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          "1",
+          "down"
+        ],
+        [
+          "3",
+          "down"
+        ],
+        [
+          "1",
+          "up"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "2",
+          "up"
+        ],
+        [
+          "3",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "145",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "5233",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "33443",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.8334140118442015,
+        "y_mm": 0.3570169286397906,
+        "z_mm": -0.7073970763412598,
+        "spring_scale": 1.021668320421596,
+        "actuation_mm": 1.9786334538336763,
+        "gain_scale": 0.8115507693294555
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          "2",
+          "down"
+        ],
+        [
+          "2",
+          "up"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "141",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2143",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "14125",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": -0.8774300610859966,
+        "y_mm": 0.41870324234520306,
+        "z_mm": 0.7309161415584606,
+        "spring_scale": 1.1078681912949446,
+        "actuation_mm": 2.233793519188829,
+        "gain_scale": 1.0437974091526483
+      },
+      "startup_events": [
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "422",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5351",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "23115",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": -0.6848836301960404,
+        "y_mm": -1.054797066348538,
+        "z_mm": -0.6470663136313286,
+        "spring_scale": 0.9329118692667858,
+        "actuation_mm": 2.074657350082339,
+        "gain_scale": 1.1352448746189594
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "234",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "3553",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "21554",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.5754171025096875,
+        "y_mm": 0.0830372867161504,
+        "z_mm": 1.7174665999252499,
+        "spring_scale": 0.7870102999145384,
+        "actuation_mm": 2.024782881039755,
+        "gain_scale": 1.1670991457700781
+      },
+      "startup_events": [
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "345",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "1453",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "44341",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.634527667695032,
+        "y_mm": -0.13994026692052874,
+        "z_mm": 1.802986372442235,
+        "spring_scale": 0.905616220236651,
+        "actuation_mm": 1.9856595911929291,
+        "gain_scale": 1.0526061048881046
+      },
+      "startup_events": [
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "512",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": [
+              [
+                "5",
+                "down"
+              ],
+              [
+                "5",
+                "up"
+              ],
+              [
+                "2",
+                "down"
+              ],
+              [
+                "2",
+                "up"
+              ]
+            ]
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3421",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": [
+              [
+                "3",
+                "down"
+              ],
+              [
+                "3",
+                "up"
+              ],
+              [
+                "4",
+                "down"
+              ],
+              [
+                "4",
+                "up"
+              ],
+              [
+                "2",
+                "down"
+              ],
+              [
+                "2",
+                "up"
+              ]
+            ]
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "33522",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 1.230813695200117,
+        "y_mm": 0.18956432349424568,
+        "z_mm": -1.8707921198421538,
+        "spring_scale": 0.888866340144358,
+        "actuation_mm": 2.0367041170550975,
+        "gain_scale": 0.8575347984810914
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          "2",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          "1",
+          "down"
+        ],
+        [
+          "3",
+          "down"
+        ],
+        [
+          "1",
+          "up"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "3",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "2",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "333",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "3525",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "45215",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 1.2173172597502897,
+        "y_mm": -1.0105908302997193,
+        "z_mm": -1.9573559673669356,
+        "spring_scale": 0.7752568161047491,
+        "actuation_mm": 2.242167885828845,
+        "gain_scale": 0.8199510849788744
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          "2",
+          "down"
+        ],
+        [
+          ".",
+          "down"
+        ],
+        [
+          "1",
+          "down"
+        ],
+        [
+          "1",
+          "up"
+        ],
+        [
+          ".",
+          "up"
+        ],
+        [
+          "2",
+          "up"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "251",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "4221",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        },
+        {
+          "sequence": "42523",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 1
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.9393942443793764,
+        "y_mm": 0.5265344565818988,
+        "z_mm": 0.3421994698021984,
+        "spring_scale": 0.9563467363018607,
+        "actuation_mm": 2.2233832562484603,
+        "gain_scale": 0.937999236231339
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "435",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "1421",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "12213",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": 0.5146082757876544,
+        "y_mm": -0.12759944309121196,
+        "z_mm": 0.6610750205597604,
+        "spring_scale": 0.8624664699509959,
+        "actuation_mm": 1.9241402322433694,
+        "gain_scale": 1.114818691185804
+      },
+      "startup_events": [
+        [
+          "Enter",
+          "down"
+        ],
+        [
+          "Enter",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "422",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3323",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "32421",
+          "scripted": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": -0.7339787758373482,
+        "y_mm": 1.0168645197817452,
+        "z_mm": 1.685968870976037,
+        "spring_scale": 1.1569828647425924,
+        "actuation_mm": 2.058370533730062,
+        "gain_scale": 1.0400226089208742
+      },
+      "startup_events": [
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "114",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 3,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2511",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 4,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "31511",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 5,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    },
+    {
+      "placement": {
+        "x_mm": -0.46764503631384624,
+        "y_mm": 1.100811381044494,
+        "z_mm": 1.892250888167796,
+        "spring_scale": 0.8470372237306913,
+        "actuation_mm": 1.9645876301598313,
+        "gain_scale": 0.9008866153364563
+      },
+      "startup_events": [
+        [
+          "3",
+          "down"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ],
+        [
+          "3",
+          "up"
+        ],
+        [
+          "5",
+          "down"
+        ],
+        [
+          "5",
+          "up"
+        ]
+      ],
+      "startup_passed": false,
+      "trials": [
+        {
+          "sequence": "1",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "2",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "3",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "4",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 1,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "351",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 3,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "5424",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 4,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        },
+        {
+          "sequence": "51555",
+          "scripted": {
+            "exact": 0,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 5,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0,
+            "events": []
+          },
+          "fixed_deeper": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          },
+          "neural": {
+            "exact": 1,
+            "wrong_key_downs": 0,
+            "missing_key_downs": 0,
+            "extra_requested_key_downs": 0,
+            "missing_key_ups": 0,
+            "near_bottom_out_trials": 0
+          }
+        }
+      ]
+    }
+  ]
+}
