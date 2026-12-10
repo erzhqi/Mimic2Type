@@ -2,9 +2,10 @@
 
 **Status (update when it changes)**
 
-- **M1 — Demo verified.** The right-hand webcam-to-MuJoCo demo runs. Recording the fingertip targets and joint angles and verifying offline replay are still pending.
-- **M2 — Pilot recorded.** The dataset contains 100 validated taps, ten per digit. Camera and keypad calibration, a visual timing check, and a follow-up session with ordered pairs are still pending. [Pilot dataset](../datasets/README.md)
-- **M3 — Ready to start setup.** Firmware bring-up and the one-key physical test are pending. This work can proceed alongside the remaining M1 and M2 tasks.
+- **M1 — Recorder and replay built.** The launcher records every IK solve, and the offline replay reproduced a synthetic-input recording exactly (0 rad error over 1,887 solves). The exit check still needs a webcam recording on the camera machine (section 5, step 5).
+- **M2 — Pilot recorded, calibration tools built.** The dataset contains 100 validated taps, ten per digit. Tools for camera intrinsics, keypad registration with fiducials, the visual timing check, and fingertip projection are tested on synthetic images. Running them on the capture rig is pending. The ordered-pairs session waits for the M4a layout. [Pilot dataset](../datasets/README.md) · [Calibration guide](../capture/README.md#6-calibrate-the-camera-and-keypad)
+- **M3 — Deferred.** All hardware work waits until the simulation pipeline (M4a, M5, M6) runs end to end. See section 3 for the order.
+- **M4a — Next after M1 and M2.** A provisional MuJoCo keypad and scripted baseline built from datasheet values, with no hardware data.
 
 | Item | Value |
 | --- | --- |
@@ -13,17 +14,17 @@
 | Keys | USB mechanical numpad, read on the host |
 | Upstream mimic code | [erzhqi/AmazingHand-Mimic](https://github.com/erzhqi/AmazingHand-Mimic) @ `dd7f4ebfb89a8334131c317cdb627b5cfcbd1a09` |
 | Upstream model and tracking demo | [pollen-robotics/AmazingHand](https://github.com/pollen-robotics/AmazingHand), branch `AH-Enhanced-Demo` @ `eb78a9dfa67b1cbba288a021eb21d2b939508b18` |
-| Next step | Begin M3 firmware bring-up, finish M1 recording and replay, and run the M2 calibration and timing check |
+| Next step | On the capture rig: record and replay one webcam run (M1), then calibrate, check timing, and project a session (M2). Start M4a in parallel. |
 
 ## 1. Goal and scope
 
 Build a learning pipeline that makes a fixed-palm Amazing Hand type short digit strings on a numpad, and finish with a reliable physical demo driven by a neural network controller. The pipeline goes from webcam capture of a human hand, through MuJoCo imitation learning and reinforcement learning, to deployment and limited fine-tuning on the real hand.
 
-Start with four keys, one finger per key. Choose the keys after measuring the mounted hand's fingertip spacing against the numpad's 19.05 mm pitch. Candidates are `4 5 6 +`, `1 2 3 Enter`, or three keys in a row plus the thumb on `0`. Add more keys only if the hand can reach, press, and release them without touching neighbors.
+Start with four keys, one finger per key. Choose the keys by comparing the hand's fingertip spacing with the numpad's 19.05 mm pitch: provisionally in simulation (M4a), then confirmed on the mounted hand (M3). Candidates are `4 5 6 +`, `1 2 3 Enter`, or three keys in a row plus the thumb on `0`. Add more keys only if the hand can reach, press, and release them without touching neighbors.
 
 Full QWERTY, wrist or arm motion, and general manipulation are out of scope. A fixed palm, slow sequential taps, and a small key set keep the task within reach of a hobby setup.
 
-Reliability is measured only on the real numpad, by the switch-verified test suite in section 4.4. A learned controller replaces the previous one only if it beats it on that suite.
+Reliability is measured only on the real numpad, by the switch-verified test suite in section 4.4. A learned controller replaces the previous one only if it beats it on that suite. Results in the provisional simulator (M4a) check the pipeline; they say nothing about the real hand.
 
 ## 2. System overview
 
@@ -38,7 +39,7 @@ requested digits ─► sequencer ─► nominal controller (scripted IK primiti
 ```
 
 - **Sequencer (not learned).** It picks the target key and phase and advances only after that key goes down and comes back up. A wrong key, an extra press, a missing release, or a timeout fails the trial. Digit order stays exact regardless of the network.
-- **Nominal controller.** Scripted approach, press, and retract targets per key, computed with IK and calibrated on the bench in M3. It is the reliability baseline.
+- **Nominal controller.** Scripted approach, press, and retract targets per key, computed with IK. It is first tuned in the provisional simulator (M4a) and later calibrated on the bench (M3). It is the reliability baseline.
 - **Policy network.** It outputs a bounded correction in servo units. Imitation learning (M5) trains it first, and reinforcement learning (M6) refines it. A bounded correction keeps behavior close to the nominal controller, so the network can't do much worse than the baseline. An end-to-end network is an optional comparison, not the main path.
 - **Safety layer.** The host clamps targets to per-servo limits and caps the change per command. The firmware enforces the same limits and runs a watchdog.
 - **Key state.** The host reads the numpad through `python-evdev`. Servo commands and key events share the host's monotonic clock.
@@ -51,13 +52,21 @@ The same sequencer, nominal controller, policy, limits, event format, and scorin
 | --- | --- | --- |
 | M1: Simulation mimic | Pollen's webcam → MediaPipe → MuJoCo demo running, with a recorder | Logged fingertip targets reproduce the recorded motor-joint angles in an offline IK replay. |
 | M2: Labeled capture rig | Webcam landmarks plus numpad logging on one clock, camera calibration | A pilot session of taps with key events aligned to timestamped landmarks. |
-| M3: Hardware calibration and scripted baseline | Safe firmware, mounted hand, fixed numpad, scripted controller, test suite | The scripted controller's results on the full test suite are recorded. This is the baseline. |
-| M4: Calibrated MuJoCo keypad | Numpad model, actuator and key parameters fitted to M3 data | Held-out M3 commands give matching press outcomes and timing in simulation and on hardware. |
-| M5: Imitation learning | Retargeted, key-guided demonstrations and a residual policy trained on them | The policy is compared with the scripted baseline in simulation and on the hardware suite. |
-| M6: Imitation plus RL | RL-refined residual trained in the calibrated simulator | The refined policy beats the M5 policy and the baseline in simulation on held-out sequences and placements. |
+| M3: Hardware calibration and scripted baseline (deferred) | Safe firmware, mounted hand, fixed numpad, scripted controller, test suite | The scripted controller's results on the full test suite are recorded. This is the hardware baseline. |
+| M4: MuJoCo keypad | **M4a (provisional):** numpad model and actuators from datasheet values, provisional servo map, layout chosen in simulation, scripted baseline in simulation. **M4b (calibrated):** actuator and key parameters fitted to M3 data | **M4a:** The scripted baseline's simulated test suite results are recorded, and press and release timing stay stable at a smaller physics step. **M4b:** Held-out M3 commands give matching press outcomes and timing in simulation and on hardware. |
+| M5: Imitation learning | Retargeted, key-guided demonstrations and a residual policy trained on them | The policy is compared with the scripted baseline in simulation. After M4b, it is retrained or re-evaluated in the calibrated simulator and compared on the hardware suite. |
+| M6: Imitation plus RL | RL-refined residual trained in the simulator (M4a first, M4b before any hardware run) | The refined policy beats the M5 policy and the baseline in simulation on held-out sequences and placements. |
 | M7: Physical deployment | Policy running on the hand inside the sequencer and safety layer, with optional bounded fine-tuning | The policy matches or beats the baseline on the full hardware suite, including after remounting. |
 
-M1 and M2 need no servo work and can start immediately. M3 must finish before any training in M4–M6, because the simulator's actuator and key parameters come from M3 measurements. Record bench timings before estimating later milestones.
+The work runs simulation first:
+
+1. Finish the remaining M1 and M2 tasks. None of them need servos.
+2. Build M4a, then run M5 and M6 against it. This exercises the sequencer, event log, retargeting, training, and scoring before any hardware time is spent.
+3. Do M3 on the hardware.
+4. Fit M4b to the M3 data. Retrain or at least re-evaluate the M5 and M6 policies in the calibrated simulator. No policy trained only in M4a runs on hardware.
+5. Deploy in M7.
+
+Policies, baselines, and layouts from M4a are provisional. Log them under a provisional calibration ID so their results never mix with calibrated ones. Record bench timings before estimating the hardware milestones.
 
 ## 4. Shared contracts
 
@@ -95,6 +104,8 @@ Advance to the next digit only after the target key goes down and returns up. A 
 
 Report exact string accuracy, wrong or extra presses (including neighbor keys), misses, missing releases, and time per key. Target at least 95% clean isolated cycles. Report the fixed-string results separately. Keep every failure and timeout in the log. Thirty trials is a small sample: passing the quick check permits the next step, but it doesn't establish a 95% rate.
 
+In simulation, the same suite runs on simulated key events. Remounting means resampling the numpad pose within the placement range: assumed in M4a, measured in M3 for M4b.
+
 ## 5. M1: Simulation mimic
 
 Pollen's demo already connects webcam tracking to the MuJoCo hand. Use the `AH-Enhanced-Demo` branch at `eb78a9d`, under `AmazingHand_Enhanced/Demo/`. It has a separate Enhanced model that includes the STS3032 custom servo horn. The `main` branch models the original SCS0009 hand.
@@ -102,7 +113,7 @@ Pollen's demo already connects webcam tracking to the MuJoCo hand. Use the `AH-E
 ### How the upstream demo works
 
 - Mimic2Type reuses Pollen's MediaPipe tracking and calibrates only the right hand. Press Space to collect 30 consecutive complete right-hand frames, or press `q` at the calibration screen to use default offsets. The tracker publishes four processed wrist-relative right fingertips. Save the calibrated offsets along with the stream because Pollen's tracker also applies fixed per-finger offsets.
-- `AHSimulation/` holds the MJCF exported from CAD with onshape-to-robot. Its closed finger linkages use MuJoCo `connect` equality constraints. Mink solves IK for four fingertip targets and outputs the angles of `finger1_motor1` through `finger4_motor2` in radians. The conversion to physical servo units comes in M3.
+- `AHSimulation/` holds the MJCF exported from CAD with onshape-to-robot. Its closed finger linkages use MuJoCo `connect` equality constraints. Mink solves IK for four fingertip targets and outputs the angles of `finger1_motor1` through `finger4_motor2` in radians. The conversion to servo units is provisional in M4a and calibrated in M3.
 - The simulation node only solves IK for poses. It never runs MuJoCo's physics step, so it shows nothing about forces or contact.
 - The upstream dataflow starts both hands and declares `mj_joints_pos`. The right simulation node emits `mj_r_joints_pos`. Mimic2Type's launcher uses the right-hand node, declares the emitted port and `end`, and runs the passive viewer through `mjpython` on macOS. [MuJoCo passive viewer documentation](https://mujoco.readthedocs.io/en/3.3.2/python.html#passive-viewer)
 
@@ -130,9 +141,30 @@ Pollen's demo already connects webcam tracking to the MuJoCo hand. Use the `AH-E
 
    Use `--pollen /path/to/worktree` for another checkout at the pinned commit. Dora runs locally and puts logs under `.m1/`. On macOS, run from a desktop terminal and allow camera access when prompted. If OpenCV reports that capture is unauthorized, stop with Ctrl+C, allow Camera access for the launching app in System Settings, and rerun. Open your right palm facing the camera and press Space in the tracking window. Hold it steady until the progress reaches 30 frames. Press `q` at the calibration screen to skip for a quick smoke test. Check that moving the right hand moves all four simulated fingers. Stop with Ctrl+C in the launching terminal.
 
-4. **Add a recorder.** Subscribe to `hand_tracker/r_hand_pos` and `r_hand_simulation/mj_r_joints_pos`. Define M1 JSONL records for processed fingertip targets and eight model joint angles in radians, with monotonic timestamps. Keep the section 4.1 `cmd` record for calibrated servo units. To preserve raw video or all 21 landmarks, instrument the tracker at frame capture. A downstream subscriber only sees the processed tips.
+4. **Recording.** Every `run_m1.py` run records to `captures/m1/<UTC timestamp>/` (gitignored). Use `--output DIR` to choose the folder. The upstream target, IK, and output events run at different rates, and nearest-timestamp pairing can't reproduce the IK state. So recording happens inside the nodes, not in a downstream subscriber. `sim/simulate_right_hand.py` runs the same loop as Pollen's `mj_mink_right.py` and adds logging. The recording has two JSONL files, each with a header line and host `CLOCK_MONOTONIC` timestamps in `t_ns`:
 
-5. **Add offline replay.** Start from the same `zero` keyframe. Record the target used at each IK solve and the corresponding output so replay has the same ordered inputs, offsets, and solver step size. The upstream target, IK, and output events run at different rates. Pairing them by nearest timestamp alone can change the result. Verify numerical agreement in radians before adding optional MP4 rendering.
+   | File | `src` | Contents |
+   | --- | --- | --- |
+   | `tracker.jsonl` | `tracker_calibration` | Right-hand X offsets, or `skipped: true` for the defaults |
+   | | `cam` | `frame`, `t_capture_ns`, and the calibrated fingertips sent to the simulation |
+   | `simulation.jsonl` | `header` | Mimic2Type and Pollen commits, model, keyframe, IK solver, step size, damping, joint names, package versions |
+   | | `tips` | Fingertips as received, with the tracker's `frame` and `t_capture_ns` |
+   | | `target` | All four mocap positions and orientations, written whenever they change before a solve (including drags in the viewer) |
+   | | `ik` | Solve index, the target it used, and the eight motor-joint angles in radians |
+   | | `out` | The angles emitted on `mj_r_joints_pos` |
+   | | `end` | Stop reason and counts |
+
+   The angles are model joint angles in radians. The section 4.1 `cmd` record stays reserved for servo units. To keep raw video or all 21 landmarks, instrument the tracker further at frame capture.
+
+5. **Replay offline.** This is the M1 exit check.
+
+   ```bash
+   .venv/bin/python sim/replay_m1.py captures/m1/<timestamp>
+   ```
+
+   The replay starts from the `zero` keyframe and applies each `target` record. It runs the solves in the recorded order with the recorded step size, then compares all eight angles of every solve. It exits nonzero if the largest error exceeds `--tolerance` (default 1e-6 rad) or if an emitted output differs from its solve. `--report FILE` writes per-joint errors. Replaying on the recording machine should give exactly zero. A different machine or BLAS build can add small floating-point differences. MP4 rendering is optional and not built.
+
+   On a Linux machine without a display, `simulate_right_hand.py --no-viewer` runs the simulation node headless, for example with a synthetic tracker for testing.
 
 This produces free-air motion only. It exercises tracking, retargeting, and logging, but it can't teach typing, because no key is pressed.
 
@@ -142,12 +174,16 @@ Typing demonstrations need key labels, and MediaPipe can't detect a press from v
 
 1. Use the same numpad and layout that the robot will use. Prefer a standalone USB mechanical numpad with linear switches (for example, Cherry MX Red: about 45 gf actuation force, 2.0 mm to actuation, 4.0 mm total travel).
 2. For human demonstrations, run the [focused-window capture tool](../capture/README.md) with the webcam and numpad on the same machine. It logs keypad down/up events and frame timestamps on the host monotonic clock. The Linux hardware evaluator can read raw events with `python-evdev` and `CLOCK_MONOTONIC`.
-3. Mount an overhead or oblique webcam, calibrate its intrinsics, and place fiducials around the numpad. Add a palm rest for fixed-hand demonstrations.
-4. Check camera-to-key alignment on a visible tap. Camera frames and key events share the host clock, but the camera's exposure delay, USB polling (often 8 ms), and keyboard debounce still add offsets. Measure them.
+3. Mount an overhead or oblique webcam, calibrate its intrinsics with a ChArUco board, and place ArUco fiducials around the numpad. Register the keypad pose by clicking keycap centers. The fiducials let later sessions re-register without clicking. Add a palm rest for fixed-hand demonstrations. [Calibration guide](../capture/README.md#6-calibrate-the-camera-and-keypad)
+4. Check camera-to-key alignment on visible taps. Camera frames and key events share the host clock, but the camera's exposure delay, USB polling (often 8 ms), and keyboard debounce still add offsets. `capture/check_timing.py` measures the combined offset by marking frames by eye. Each mark is only accurate to one frame, so the median over at least 15 edges is the usable value. [Timing check](../capture/README.md#7-check-camera-to-key-timing)
 5. Record about 20 usable slow taps per key across two short sessions. The collector shuffles prompts in balanced blocks, logs the assigned finger, and repeats rejected trials. It keeps landmark clips around accepted taps. Use the [cleaned trial exporter](../capture/README.md#5-export-clean-trials) to validate the clips and write one record per trial. Enable video for short calibration or troubleshooting runs. After isolated capture, use pairs mode for ordered transitions and same-key repeats. Keep an entire session for evaluation.
-6. Undistort and project fingertips into the numpad plane, following PianoMime's preprocessing. The projection is reliable near contact. During approach and release, height is ambiguous and the projection shifts sideways, so lower the weight of those frames and of occluded frames. If one view can't show which finger moved or when it lifted, record a short validation clip from a second view before collecting more. [PianoMime, Appendix A](https://arxiv.org/html/2407.18178#A1)
+6. Undistort and project fingertips into the numpad plane, following PianoMime's preprocessing. `capture/project_trials.py` writes keypad-frame fingertip tracks with per-frame weights next to each export. The projection is reliable near contact. During approach and release, height is ambiguous and the projection shifts sideways, so those frames get lower weight and frames without landmarks get zero. Its check of where the assigned fingertip was at each key-down validates the calibration. If one view can't show which finger moved or when it lifted, record a short validation clip from a second view before collecting more. [PianoMime, Appendix A](https://arxiv.org/html/2407.18178#A1) · [Projection](../capture/README.md#8-project-fingertips-onto-the-keypad)
+
+   On synthetic images from a known camera, the intrinsics came within 0.3% of the true focal length. With 1.5 px click noise and clicks spread over the pad, key positions mapped within 0.5–1.2 mm, both directly and after re-registering from the fiducials. Projection recovered a deliberate 3 × 2 mm press offset to within 0.2 mm. The pilot session has no calibration and no video. Project it only if the camera and numpad haven't moved since it was recorded, and trust it only if the key-down check passes.
 
 ## 7. M3: Hardware calibration and scripted baseline
+
+Deferred until M4a, M5, and M6 run end to end in simulation (section 3). The steps below are unchanged. When M3 starts, compare its measurements with the M4a assumptions, and check the M4a layout against the measured reach and clearance.
 
 ### 7.1 Firmware changes
 
@@ -174,29 +210,39 @@ The host also retracts the finger when a key stays down past its timeout, since 
 
 Write per-key approach, press, and retract targets into the configuration file. Run the full test suite (section 4.4) with the sequencer. These results are the baseline every learned controller must beat. If the baseline is unreliable, fix placement, force, or release motion and rerun before modeling.
 
-## 8. M4: Calibrated MuJoCo keypad
+## 8. M4: MuJoCo keypad
 
-### Hand
+M4 has two stages. M4a builds a provisional simulator from datasheet values so M5 and M6 can start without hardware. M4b fits that simulator to M3 data. Both stages use the same model structure, so M4b changes parameters, not code.
 
-- Start from Pollen's MJCF. Fit the map from the two servo commands of each finger to its model joints using the M3 sweeps. Start with a linear map. Add a nonlinear one only if held-out sweeps show systematic error.
+### 8.1 M4a: Provisional keypad (no hardware)
+
+- **Hand.** Start from Pollen's MJCF. Map model joint angles to servo units with a provisional linear map: the STS3032 encoder resolution, with directions and neutral offsets taken from the upstream firmware constants. Use rate-limited position actuators with speed and force limits from the STS3032 datasheet. Add a configurable command delay with a placeholder value.
+- **Numpad.** Build it as described in section 8.3, with the switch datasheet values (section 6) for actuation force, actuation point, and travel, and with zero debounce and USB delay as placeholders. Choose a nominal mount pose relative to the fixed palm.
+- **Layout.** Sweep both motors of each finger in simulation at the nominal mount pose. For each candidate key, check approach clearance, downward travel, neighbor-keycap clearance, and lift-off, as in section 7.2 step 4. Pick a provisional four-key layout from these margins. M2's ordered pairs use this layout.
+- **Scripted baseline.** Write per-key approach, press, and retract targets into a configuration file with a provisional calibration ID. Run the full test suite (section 4.4) in simulation with the sequencer. This is the baseline M5 and M6 must beat in simulation.
+- **Checks.** Confirm that a smaller physics step leaves press and release timing stable. Sweep key force, actuation point, command delay, and mount offset over wide ranges, and record where the baseline starts to fail. These sensitivities show which M3 measurements matter most.
+
+### 8.2 M4b: Calibrate the hand to M3 data
+
+- Fit the map from the two servo commands of each finger to its model joints using the M3 sweeps. Start with a linear map. Add a nonlinear one only if held-out sweeps show systematic error.
 - Use rate-limited position actuators fitted to the measured step response. Include the measured command delay and force limits. Set the control interval from the hardware loop and use smaller physics substeps. Check that a smaller physics step leaves press and release timing stable.
 
-### Numpad
+### 8.3 Numpad
 
-- Place keycaps on the 19.05 mm grid with measured gaps and concave tops. Use the measured mount pose.
-- Give each key a slide joint with a spring and damper. Start from the switch datasheet, then fit actuation force, actuation point, and travel to M3 measurements. Use separate down and up thresholds if the switch shows hysteresis.
+- Place keycaps on the 19.05 mm grid with measured gaps and concave tops. Use the measured mount pose (M4a: the nominal pose).
+- Give each key a slide joint with a spring and damper. Start from the switch datasheet. In M4b, fit actuation force, actuation point, and travel to M3 measurements. Use separate down and up thresholds if the switch shows hysteresis.
 - Detect edges at physics resolution, then apply the measured keyboard debounce and USB delay before emitting `src: key` events. Follow RoboPianist's activation and event handling while keeping digit order and release explicit. [RoboPianist task code](https://github.com/google-research/robopianist/blob/main/robopianist/suite/tasks/piano_with_shadow_hands.py)
 
-### Validation
+### 8.4 M4b validation
 
-Fit on part of the M3 data and hold out other sweeps and press trials. Replay held-out M3 commands and compare press outcomes, down and up timing, fingertip error near each key, and neighbor-key contacts. Judge position error against each key's measured clearance and travel. Fix actuator, mount, or key parameters when a failure type (for example missed presses or slow releases) appears on hardware but not in simulation. Don't train in M5 or M6 until this matches.
+Fit on part of the M3 data and hold out other sweeps and press trials. Replay held-out M3 commands and compare press outcomes, down and up timing, fingertip error near each key, and neighbor-key contacts. Judge position error against each key's measured clearance and travel. Fix actuator, mount, or key parameters when a failure type (for example missed presses or slow releases) appears on hardware but not in simulation. Don't run any M5 or M6 policy on hardware until this matches and the policy has been retrained or re-evaluated in the calibrated simulator.
 
 ## 9. M5: Imitation learning
 
-1. **Retarget with key guidance.** Map each M2 tap to the robot's assigned finger. Pull the fingertip toward its target key during the tap, as PianoMime does. Around the recorded down and up times, require enough travel to actuate and enough withdrawal to release. Use timing windows that cover the measured alignment error. Solve for rate-limited servo targets with the fitted kinematics and enforce servo and neighbor-key limits.
+1. **Retarget with key guidance.** Map each M2 tap to the robot's assigned finger. Pull the fingertip toward its target key during the tap, as PianoMime does. Around the recorded down and up times, require enough travel to actuate and enough withdrawal to release. Use timing windows that cover the measured alignment error. Solve for rate-limited servo targets with the hand kinematics (the provisional map in M4a, the fitted one after M4b) and enforce servo and neighbor-key limits.
 2. **Check the demonstrations.** Replay the retargeted trajectories in M4's simulator. Keep only those that press the correct key cleanly, and report how many were dropped.
 3. **Train the residual policy.** The target is the retargeted servo command minus the nominal command at the same key and phase. Inputs are the target key, phase, nominal target, recent applied commands, and debounced key state (with the measured delay). Clip outputs to the residual bound.
-4. **Evaluate.** Run the policy inside the sequencer in simulation on held-out sequences, then on the hardware test suite with M3's limits. Compare with the scripted baseline. An end-to-end network trained on the same data can be added as a comparison.
+4. **Evaluate.** Run the policy inside the sequencer in simulation on held-out sequences and compare with the simulated scripted baseline. After M3 and M4b, retarget again with the fitted kinematics, retrain or re-evaluate in the calibrated simulator, and run the hardware test suite with M3's limits. An end-to-end network trained on the same data can be added as a comparison.
 
 ## 10. M6: Imitation plus RL
 
@@ -204,7 +250,7 @@ Refine the M5 policy with PPO in the M4 simulator, following PianoMime's IK-plus
 
 - Initialize from the M5 policy and keep `target = limit(nominal + bounded_residual)` in servo units.
 - Reward each correct down-and-up cycle. Penalize wrong, extra, or neighbor presses, missing releases, and timeouts. Add small shaping terms for progress toward the active press or release threshold and for a smooth residual. Optionally keep a small term for staying close to the M5 output, so RL doesn't drift from the demonstrations.
-- Randomize only measured quantities within their measured ranges: servo delay, key force and actuation point, keyboard delay, and mount offset from the M3 remount measurements.
+- Randomize servo delay, key force and actuation point, keyboard delay, and mount offset. In M4a, use wide assumed ranges informed by the section 8.1 sensitivity sweeps. After M4b, narrow them to the measured ranges, including the M3 remount measurements.
 - Hold out complete sequences and mount placements. Compare against the M5 policy and the zero-residual baseline.
 
 ## 11. M7: Physical deployment and fine-tuning
@@ -235,7 +281,7 @@ The pipeline itself follows these works. What may be new here is the low-cost ha
 These questions are not answered yet. They are recorded so they can be explored once the pipeline runs. Each needs a controlled comparison on the hardware test suite (section 4.4), with everything else held fixed.
 
 1. **Key-event-guided retargeting.** Does retargeting guided by recorded key down and up times give better physical results than vision-only retargeting? Compare two M5 policies trained from the same M2 captures, one using key-event constraints and one using only the projected fingertip track.
-2. **Value of bench calibration.** How much does the M3 and M4 calibration improve transfer without fine-tuning, compared with Pollen's uncalibrated model? Deploy policies trained in each simulator on the hardware and compare before any M7 fine-tuning.
+2. **Value of bench calibration.** How much does the M3 and M4 calibration improve transfer without fine-tuning, compared with Pollen's uncalibrated model? Deploy policies trained in each simulator on the hardware and compare before any M7 fine-tuning. Policies trained in M4a can serve as the uncalibrated arm.
 3. **Amount of human data.** How many human taps does imitation need before it beats the scripted IK baseline? Train M5 policies on increasing subsets of the M2 captures and plot hardware results against the number of taps.
 
 Before claiming any of these as novel, review the literature more thoroughly than this plan has.
@@ -246,12 +292,23 @@ M1 and M2 (no servos):
 
 - [x] Run the right-hand simulation using Pollen's tracker and model at the pinned commit.
 - [x] Set up the M1 environment and right-hand launcher on the development Mac.
-- [ ] Add the fingertip and joint-angle recorder, and replay a recording.
+- [x] Add the fingertip and joint-angle recorder and the offline replay. Tested headless with synthetic fingertips.
+- [ ] Record one webcam run on the camera machine and pass `sim/replay_m1.py` on it.
 - [x] Record and export 100 isolated USB numpad taps with synchronized landmark and key-event logs.
-- [ ] Calibrate the camera and keypad geometry, then verify camera-to-key timing on a few video-recorded taps.
-- [ ] Record a second session and ordered pairs once M3 identifies the four-key layout.
+- [x] Build camera calibration, keypad registration, timing check, and projection tools. Tested on synthetic images.
+- [ ] On the capture rig: calibrate the camera, place fiducials, and register the keypad.
+- [ ] Record a short session with video, mark at least 15 edges with `check_timing.py`, and project its export with `project_trials.py`. Check that the assigned fingertip lands on the pressed key.
+- [ ] Record a second session and ordered pairs once M4a picks the provisional four-key layout. If M3 later changes the layout, record pairs again for the changed keys.
 
-M3 (servos):
+Simulation (M4a, M5, M6):
+
+- [ ] Build the provisional numpad and actuator model with the provisional servo map (section 8.1).
+- [ ] Choose the provisional layout from simulated reach and clearance.
+- [ ] Run the scripted baseline through the simulated test suite, and run the physics-step and sensitivity checks.
+- [ ] Retarget the M2 taps, train the residual policy, and compare it with the simulated baseline (M5).
+- [ ] Refine the policy with PPO in the provisional simulator (M6).
+
+M3 (servos, deferred until the simulation work runs end to end):
 
 - [ ] Import upstream firmware at the pinned commit and apply the section 7.1 changes.
 - [ ] Confirm servo IDs and directions with the numpad removed, and test the watchdog.

@@ -87,3 +87,68 @@ Set `session_id` to the folder name printed by the collector. This example uses 
 The first line records session metadata and counts. Each following line contains one verified trial with its keys, intended fingers, key edges, and camera landmarks. The first key-down in each trial is time zero, and timestamps stay in nanoseconds. Rejected or inconsistent trials are excluded, with counts and validation failures recorded in the header. Missing landmarks stay `null` so a retargeting step can distinguish a tracking dropout from a measured position.
 
 Commit the cleaned export under `datasets/sessions/` so collaborators can use the same data for retargeting. Keep the source recordings under `captures/`. Camera-to-keypad projection requires a corresponding camera calibration. An export with a null calibration ID contains the original landmark coordinates.
+
+## 6. Calibrate the camera and keypad
+
+Calibration files live in `datasets/calibrations/<calibration-id>/` and are committed with the dataset. Use a new ID whenever the camera, its resolution, or its focus changes, or after the numpad is moved. Pass the ID to the collector with `--calibration-id` so the export records it.
+
+1. **Print the board.** Print the image at 100% scale on A4 and glue it to something flat and stiff. Measure one square with a ruler. It should be about 36 mm.
+
+   ```bash
+   .venv/bin/python capture/calibrate_camera.py --print-board board.png
+   ```
+
+2. **Calibrate the intrinsics.** Use the capture camera at its capture position and focus. Hold the board in view and move it slowly across the whole image: center, edges, corners, near, far, and tilted up to about 45°. The tool adds a view whenever the board is somewhere new and stops at 30 views. Aim for an RMS below 1 px and full coverage; the tool warns otherwise.
+
+   ```bash
+   .venv/bin/python capture/calibrate_camera.py --calibration-id desk-20261210 --square-mm 36.0
+   ```
+
+3. **Place fiducials.** Print four ArUco markers and cut them out with a white border. Tape them flat on the desk around the numpad, near its corners and outside where the hand moves. Measure the height of the keycap tops above the desk.
+
+   ```bash
+   .venv/bin/python capture/calibrate_camera.py --print-markers markers.png
+   ```
+
+4. **Register the keypad.** With the camera and numpad in their capture positions, click the center of each prompted keycap top. The default keys are spread over the whole pad. A tight cluster leaves the camera tilt poorly constrained. The tool solves the keypad pose and maps the visible markers onto the desk plane.
+
+   ```bash
+   .venv/bin/python capture/register_keypad.py --calibration-id desk-20261210 --camera 0 \
+     --marker-height-mm -12
+   ```
+
+   Replace `-12` with minus the measured keycap height. Use `--image` or `--video FILE --frame N` to register from a saved frame instead. Open `keypad_overlay.jpg` and check that every outline sits on its keycap. The reprojection RMS should be a few pixels at most.
+
+   The keypad frame is in millimetres, with its origin at the center of the `5` keycap top, x toward `6`, y toward `8`, and z up. The layout in `capture/m2_geometry.py` is a standard 17-key numpad on the 19.05 mm grid. Edit `LAYOUT` if your numpad differs.
+
+5. **Re-register after a move.** If the camera or numpad moved but the markers stayed put relative to the numpad, re-solve the pose from the markers alone. This copies `camera.json` from the source calibration.
+
+   ```bash
+   .venv/bin/python capture/register_keypad.py --calibration-id desk-20261211 --camera 0 \
+     --from-markers desk-20261210
+   ```
+
+## 7. Check camera-to-key timing
+
+Record a short session with video, export it, and step through the frames around each key edge:
+
+```bash
+.venv/bin/python capture/collect_numpad.py --keys 4 5 6 --fingers index middle ring \
+  --quota 5 --save-video --calibration-id desk-20261210 --layout-id timing-check
+.venv/bin/python capture/check_timing.py captures/<session-id>
+```
+
+For a down edge, press Space on the first frame where the keycap is visibly pressed. For an up edge, mark the first frame where it is visibly back at rest. Use Left and Right (or A and D) to step, S to skip an edge you can't see, and Esc to save. Light the keycaps well and use a view where the pressed keycap stays visible next to the finger.
+
+The tool writes `timing.json` with `offset_ns = key event time - capture time of the marked frame`, and the median per edge type. The offset combines exposure delay, USB polling, debounce, and event handling. One mark is only accurate to one frame (33 ms at 30 fps), so mark at least 15 edges. The median then has a few milliseconds of uncertainty.
+
+## 8. Project fingertips onto the keypad
+
+```bash
+.venv/bin/python capture/project_trials.py \
+  datasets/sessions/<session-id>/trials.cleaned.jsonl
+```
+
+The tool uses the export's calibration ID, or `--calibration-id`. It writes `trials.keypad.jsonl` next to the export. For every frame, the file has the five fingertips in keypad millimetres and a weight. The weight is 1 from key-down to key-up, shifted by the `timing.json` offsets and padded by `--margin-ms`. Outside that window it decays with `--decay-ms`, and frames without landmarks get 0. The projection assumes the fingertip landmark is on the keycap plane, which only holds near contact. If the landmark sits above the contact point, set `--tip-height-mm`.
+
+The header reports how often the assigned fingertip projected onto the pressed key at key-down, and the median offset from each key center. A low rate or offsets of half a key or more point to a calibration problem, a moved camera, or a different finger than the one assigned. A small consistent offset per finger is expected, because MediaPipe's fingertip landmark is at the tip, not at the pad that presses.
