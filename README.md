@@ -1,9 +1,15 @@
 # Mimic2Type
 
-A hobby project to make the fixed-palm Amazing Hand type short digit sequences on a physical keypad.
+A hobby project to make the Amazing Hand type short sequences using all ten digits and the period key on a physical numpad.
 
 See the [project plan](doc/mimic2type_plan.md) for hardware milestones, the MuJoCo model, and the motion replay experiment.
 
 See the [typing-shell prototype](hardware/typing_finger/README.md) for the printable distal shell, the installation sequence, and the MuJoCo results.
+
+The [Y/Z arm build guide](hardware/arm_yz/README.md) links the individual print STLs, the [editable STEP assembly](hardware/arm_yz/arm_assembly.step), and the [combined arm, hand, and keypad GLB](hardware/arm_yz/combined_arm_and_hand.glb). The [MuJoCo model](sim/arm_yz.py) loads the arm's [CAD display meshes](hardware/arm_yz/meshes/) with the articulated hand and its typing shells.
+
+The [XYZ upgrade](hardware/arm_xyz/README.md) adds a short sideways slide to correct mounting offsets. Its print files, combined CAD, and MuJoCo commands are listed in the build guide.
+
+The [trained 11-key MuJoCo policy](results/m5/arm-yz/README.md) includes the checkpoint, run commands, and comparison with scripted typing.
 
 See the [capture guide](capture/README.md) to record labeled human taps with a webcam and USB numpad.

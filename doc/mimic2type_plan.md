@@ -3,26 +3,29 @@
 **Status (update when it changes)**
 
 - **M1 — Recorder and replay built.** The launcher records every IK solve, and the offline replay reproduced a synthetic-input recording exactly (0 rad error over 1,887 solves). The exit check still needs a webcam recording on the camera machine (section 5, step 5).
-- **M2 — Pilot recorded, calibration tools built.** The dataset contains 100 validated taps, ten per digit. Tools for camera intrinsics, keypad registration with fiducials, the visual timing check, and fingertip projection are tested on synthetic images. Running them on the capture rig is pending. The ordered-pairs session waits for the M4a layout. [Pilot dataset](../datasets/README.md) · [Calibration guide](../capture/README.md#6-calibrate-the-camera-and-keypad)
+- **M2 — Pilot recorded, calibration tools built.** The dataset contains 100 validated taps, ten per digit. Tools for camera intrinsics, keypad registration with fiducials, the visual timing check, and fingertip projection are tested on synthetic images. Running them on the capture rig is pending. The five-key ordered-pairs capture can use the existing layout. Capture for the full layout also needs the period key. [Pilot dataset](../datasets/README.md) · [Calibration guide](../capture/README.md#6-calibrate-the-camera-and-keypad)
 - **M3 — Deferred.** All hardware work waits until the simulation pipeline (M4a, M5, M6) runs end to end. See section 3 for the order.
-- **M4a — In progress, five-key layout tested with prototype typing shells.** The scene, pose grid, and mount search are implemented. With the revised mount, the prototype passed five single-key trials and all 25 ordered pairs after homing in MuJoCo. Homing still triggers extra keys. The full controller, environment, and baseline suite are pending. [Prototype details](../hardware/typing_finger/README.md)
+- **M4a — Full numpad tested with a moving keypad and a moving hand.** The typing-shell baseline covered five keys. The keypad carriage and the printable Y/Z hand arm both passed the 11 singles and 121 ordered pairs in MuJoCo. The Y/Z arm homed cleanly in its raised position and leaves the keypad fixed. The full sequencer and hardware checks are pending. [Typing shells](../hardware/typing_finger/README.md) · [Keypad carriage](#86-full-numpad-coverage-with-a-one-axis-carriage) · [Y/Z arm](../hardware/arm_yz/README.md)
+- **Neural press retry — Trained and evaluated on all 11 keys in the Y/Z arm scene.** The network learned from 136 simulated examples across 36 placements. On 12 held-out placements, the scripted controller passed 60/156 trials, a fixed +0.0325 rad retry passed 115/156, and the neural retry passed 156/156. The earlier five-key fixed-keypad experiment remains available. The M1 and M2 captures were unused in both runs. [Full-numpad checkpoint](../results/m5/arm-yz/README.md) · [Five-key checkpoint](../results/m5/typing-shell/README.md)
+- **XYZ arm — Printable X trim and MuJoCo variant built.** The third axis moves the palm sideways through ±5 mm. A known correction restored exact typing at a +5 mm mounting error in simulation. Estimating the correction from switch feedback and bench validation are pending. [XYZ build and validation](../hardware/arm_xyz/README.md)
 
 | Item | Value |
 | --- | --- |
 | Hand | Amazing Hand Enhanced, 4 fingers, 8 × Feetech STS3032 servos (IDs 1–8) |
+| Y/Z arm prototype | 2 × Feetech STS3215-C001 servos, 57.15 mm of row travel, 24 mm lift, fixed palm orientation |
 | Servo path | Host → PySerial → ESP32 Freenove WROVER → FE-URT-2 → servo bus at 1 Mbaud, 6 V / 2 A supply |
 | Keys | USB mechanical numpad, read on the host |
 | Upstream mimic code | [erzhqi/AmazingHand-Mimic](https://github.com/erzhqi/AmazingHand-Mimic) @ `dd7f4ebfb89a8334131c317cdb627b5cfcbd1a09` |
 | Upstream model and tracking demo | [pollen-robotics/AmazingHand](https://github.com/pollen-robotics/AmazingHand), branch `AH-Enhanced-Demo` @ `eb78a9dfa67b1cbba288a021eb21d2b939508b18` |
-| Next step | M4a: servo-unit map and scripted controller, then the environment with sequencer and event log, then the simulated test suite. Then M6 RL from a zero residual. On the capture rig: finish the M1 and M2 checks. |
+| Next step | Integrate row selection, settling, and event logging into the shared sequencer. Complete the full 11-key baseline suite, including repeated taps and remount checks. Finish the M1 and M2 capture-rig checks and retarget calibrated demonstrations. |
 
 ## 1. Goal and scope
 
-Build a learning pipeline that makes a fixed-palm Amazing Hand type short digit strings on a numpad, and finish with a reliable physical demo driven by a neural network controller. The pipeline goes from webcam capture of a human hand, through MuJoCo imitation learning and reinforcement learning, to deployment and limited fine-tuning on the real hand.
+Build a learning pipeline that makes the Amazing Hand type short strings using all ten numpad digits and the period key, and finish with a reliable physical demo driven by a neural network controller. The pipeline goes from webcam capture of a human hand, through MuJoCo imitation learning and reinforcement learning, to deployment and limited fine-tuning on the real hand.
 
-Start with the five keys `1 2 3 4 5`, typed by the index, middle, and ring fingers with the thumb parked. A finger's two joints move its fingertip over a surface that meets the keycap plane along a curve, so one finger presses only the keys on that curve. With a fixed palm, no mount reaches more than six of the digit keys and `.` at once. Keys `1`–`6` are all reachable, but key `6` overlaps a neighboring keycap in the kinematic check. The keys are chosen in simulation (M4a) and confirmed on the mounted hand (M3). Add more keys only if the hand can reach, press, and release them without touching neighbors.
+The initial stationary hand and keypad baseline uses keys `1`–`5`. The stock-shell mount search found at most six candidate keys within its sampled bounds, with neighbor overlap for the candidate that reached `1`–`6`. The narrow shells improved clearance, and the selected revised mount covered five keys. Both full-numpad prototypes keep the palm orientation fixed. The keypad carriage moves the keypad by row, and the Y/Z arm moves the hand over a fixed keypad. [Carriage prototype](#86-full-numpad-coverage-with-a-one-axis-carriage) · [Arm prototype](#87-fixed-keypad-with-a-yz-hand-arm)
 
-Full QWERTY, wrist or arm motion, and general manipulation are out of scope. A fixed palm, slow sequential taps, and a small key set keep the task within reach of a hobby setup.
+Motion is limited to the row travel, clearance lift, and short lateral trim needed for numpad typing. Full QWERTY and general manipulation are out of scope.
 
 Reliability is measured only on the real numpad, by the switch-verified test suite in section 4.4. A learned controller replaces the previous one only if it beats it on that suite. Results in the provisional simulator (M4a) check the pipeline; they say nothing about the real hand.
 
@@ -98,7 +101,7 @@ Advance to the next digit only after the target key goes down and returns up. A 
 
 - 30 press-and-release cycles on one key (quick check, pass at 29/30 or better).
 - 20 isolated presses per key.
-- All ordered key pairs, including same-key repeats such as `1 1` (25 pairs for five keys).
+- All ordered key pairs, including same-key repeats such as `1 1` and `. .` (25 pairs for the five-key baseline and 121 for the full numpad).
 - A fixed set of short strings that include repeated digits.
 - The fixed strings again after removing and remounting the numpad.
 
@@ -274,7 +277,44 @@ M4a found limits that come from the hand's geometry. The [typing-shell prototype
 
 Measure the real numpad before relying on any margin: keycap-top width, keycap height, and desk height. All three were assumed (13 mm flat top, 8 mm tall, desk 30 mm below the tops) and strongly affect the margins.
 
+### 8.6 Full numpad coverage with a one-axis carriage
+
+The MuJoCo prototype adds a position-controlled slide joint to the keypad base along its Y axis, perpendicular to the rows. The keys retain their individual vertical switch joints. The controller selects one of four carriage offsets, retracts the hand before any move, waits for the carriage to settle, and uses one of the existing ring-finger taps for the three columns.
+
+| Requested keys | Keypad offset from the five-key mount | Reference taps |
+| --- | ---: | --- |
+| `7 8 9` | −38.10 mm | `1 2 3` |
+| `4 5 6` | −19.05 mm | `1 2 3` |
+| `1 2 3` | 0 mm | `1 2 3` |
+| `0 .` | +19.05 mm | `1 3` |
+
+The range between typing positions is 57.15 mm. The wide `0` key includes the first column, so the first-column tap reaches it with the same carriage offset as the period. The probe uses a provisional 60 mm/s command limit and waits for stage position error below 0.10 mm and speed below 0.5 mm/s. Reuse the ring finger for the first full-numpad baseline. A later comparison can use other fingers to reduce motion and typing time.
+
+At both 1.0 ms and 0.5 ms physics steps, the probe passed all 11 singles, all 121 ordered pairs, and the strings `0123456789.` and `9.090` without extra, missing, or out-of-order switch events. The probe homes at the 0 mm detent. Its check at each detent found extra key events during homing at −19.05 mm and +19.05 mm. The real carriage will need a way to find or verify its startup position before moving the fingers.
+
+```sh
+.venv/bin/python sim/probe_keypad_stage.py --sequence '0123456789.'
+.venv/bin/python sim/probe_keypad_stage.py --pairs
+.venv/bin/python sim/probe_keypad_stage.py --pairs --timestep 0.0005
+```
+
+Before hardware work, check measured carriage position error, backlash, movement time, case clearance, and switch timing. Extend the shared event log with commanded and measured carriage position and settle time. The full test suite should also cover remounting and longer mixed-row strings.
+
+### 8.7 Fixed keypad with a Y/Z hand arm
+
+The [printable STS3215 arm](../hardware/arm_yz/README.md) uses a guided Y axis for the same 57.15 mm of row travel and a Z axis for a 24 mm lift. The palm angle stays fixed relative to the numpad. CAD overlap checks passed at the eight combinations of row and lift positions. The arm passed all 11 singles, 121 ordered pairs, and two mixed-row strings at a 1 ms step with zero startup key events. The same ring-finger tap library serves both prototypes. The arm uses idealized transmissions in MuJoCo. Printed fit, backlash, thermal behavior, and safe raised startup require hardware validation.
+
+For fabrication, use the [individual arm STLs](../hardware/arm_yz/print/) and the [typing-shell STL](../hardware/typing_finger/typing_shell.stl). The [STEP assembly](../hardware/arm_yz/arm_assembly.step) shows the wrist, drive, and guide interfaces. The [combined GLB](../hardware/arm_yz/combined_arm_and_hand.glb) provides an assembled preview. For simulation, run [the Y/Z arm model](../sim/arm_yz.py), which loads the [arm meshes](../hardware/arm_yz/meshes/) and the pinned Amazing Hand MJCF.
+
+### 8.8 XYZ hand arm for lateral trim
+
+The [XYZ upgrade](../hardware/arm_xyz/README.md) places a short, third STS3215-driven slide between the Y carriage and Z tower. The original palm angle and tap poses carry over. The upgrade includes [seven printable designs](../hardware/arm_xyz/print/), a [STEP assembly](../hardware/arm_xyz/arm_assembly.step), and a [combined GLB](../hardware/arm_xyz/combined_arm_and_hand.glb). The MuJoCo probe selects the variant with `--xyz` and keeps X motion above the keypad.
+
+The nominal XYZ probe passed all 11 singles and all 121 ordered pairs. In the two ±5 mm mounting-error checks, opposite X commands restored the nominal placement. The +5 mm mount passed 7/13 trials with X locked and 13/13 with correction. The −5 mm mount passed 13/13 either way. Future calibration work can use switch events to choose the X command. The existing learned press retry still uses the Y/Z scene.
+
 ## 9. M5: Imitation learning
+
+The [full-numpad Y/Z arm checkpoint](../results/m5/arm-yz/README.md) learns a bounded retry for all 11 keys from simulator rollouts. Row selection, homing, and the nominal taps stay scripted. The checkpoint passed all 135 nominal trials and 156 perturbed trials. It uses simulated key travel, finger tracking error, and arm height tracking error. Retargeting and training on human demonstrations are still pending.
 
 1. **Retarget with key guidance.** Map each M2 tap to the robot's assigned finger. Pull the fingertip toward its target key during the tap, as PianoMime does. Around the recorded down and up times, require enough travel to actuate and enough withdrawal to release. Use timing windows that cover the measured alignment error. Solve for rate-limited servo targets with the hand kinematics (the provisional map in M4a, the fitted one after M4b) and enforce servo and neighbor-key limits.
 2. **Check the demonstrations.** Replay the retargeted trajectories in M4's simulator. Keep only those that press the correct key cleanly, and report how many were dropped.
@@ -335,13 +375,14 @@ M1 and M2 (no servos):
 - [x] Build camera calibration, keypad registration, timing check, and projection tools. Tested on synthetic images.
 - [ ] On the capture rig: calibrate the camera, place fiducials, and register the keypad.
 - [ ] Record a short session with video, mark at least 15 edges with `check_timing.py`, and project its export with `project_trials.py`. Check that the assigned fingertip lands on the pressed key.
-- [ ] Record a second session and ordered pairs for keys `1 2 3 4 5`, chosen by M4a. If M3 later changes the keys, record pairs again for the changed keys.
+- [ ] Record a second calibrated session. Include the period key, collect ordered pairs for `1`–`5` to preserve the initial comparison, and extend capture to the remaining keys for the full layout.
 
 Simulation (M4a, M5, M6):
 
-- [ ] Build the provisional numpad and actuator model with the provisional servo map (section 8.1). Scene and actuator model are written and step. The servo-unit map and the physics validation of taps are pending.
+- [ ] Complete the provisional servo-unit map and integrate it with the shared controller.
 - [x] Choose the provisional mount and keys from simulated reach and clearance: keys `1 2 3 4 5` (see the M4a progress notes).
-- [ ] Run the scripted baseline through the simulated test suite, and run the physics-step and sensitivity checks.
+- [x] Verify physics-driven taps on the five-key mount and all 11 keys with both moving prototypes. Verify nominal ordered pairs for the Y/Z arm and run held-out placement checks with the simulator-trained retry.
+- [ ] Run the full scripted baseline suite with the shared sequencer, then complete the physics-step and sensitivity checks.
 - [ ] Retarget the M2 taps, train the residual policy, and compare it with the simulated baseline (M5).
 - [ ] Refine the policy with PPO in the provisional simulator (M6).
 
@@ -350,4 +391,4 @@ M3 (servos, deferred until the simulation work runs end to end):
 - [ ] Import upstream firmware at the pinned commit and apply the section 7.1 changes.
 - [ ] Confirm servo IDs and directions with the numpad removed, and test the watchdog.
 - [ ] Mount the hand and the indexed numpad. Measure fingertip force, key clearance, and command-to-key delay.
-- [ ] Run the quick 30-cycle check on one reachable key. Use measured reach and clearance to confirm or change the five keys, then run the full test suite. Save raw logs with the calibration and layout IDs.
+- [ ] Run the quick 30-cycle check on one reachable key, then verify all 11 positions and run the full hardware suite. Save raw logs with the calibration and layout IDs.
