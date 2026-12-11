@@ -10,6 +10,8 @@ The [Y/Z arm build guide](hardware/arm_yz/README.md) links the individual print 
 
 The [XYZ upgrade](hardware/arm_xyz/README.md) adds a short sideways slide to correct mounting offsets. Its print files, combined CAD, and MuJoCo commands are listed in the build guide.
 
+The [hardware validation plan](doc/xyz_hardware_validation.md) covers mechanical fit, safe homing, the 11-key baseline, and blind remount tests for switch-only calibration.
+
 The [trained 11-key MuJoCo policy](results/m5/arm-yz/README.md) includes the checkpoint, run commands, and comparison with scripted typing.
 
 See the [capture guide](capture/README.md) to record labeled human taps with a webcam and USB numpad.

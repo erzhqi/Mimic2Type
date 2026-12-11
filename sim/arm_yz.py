@@ -39,7 +39,7 @@ def add_axis(parent, spec, axis, mass, inertial_position):
     return body
 
 
-def build_arm(layout, params, cad_visuals=True, xyz=False):
+def build_arm(layout, params, cad_visuals=True, xyz=False, keypad_pose=None):
     mount = hm.Mount(**layout["mount"])
     hand = hm.build_spec(params, mount, numpad=False, typing_shell=True)
     spec = mujoco.MjSpec()
@@ -50,6 +50,12 @@ def build_arm(layout, params, cad_visuals=True, xyz=False):
     z = add_axis(x if xyz else y, spec, "z", 0.25, mount.position() + [0, -0.04, 0])
     spec.attach(hand, frame=z.add_frame(), prefix="", suffix="")
     hm.add_numpad(spec, params)
+    if keypad_pose is not None:
+        x_mm, y_mm, yaw_deg = keypad_pose
+        keypad = spec.body("numpad")
+        half_yaw = np.deg2rad(yaw_deg) / 2
+        keypad.pos = [x_mm / 1000, y_mm / 1000, 0]
+        keypad.quat = [np.cos(half_yaw), 0, 0, np.sin(half_yaw)]
     plate = spec.geom("numpad_case")
     plate.contype, plate.conaffinity = 2, 1
     spec.worldbody.add_light(pos=[-0.15, -0.08, 0.32], dir=[0.25, 0.1, -1])
@@ -78,9 +84,9 @@ def build_arm(layout, params, cad_visuals=True, xyz=False):
 
 
 class TypingArm:
-    def __init__(self, layout, timestep, cad_visuals, viewer=None, xyz=False):
+    def __init__(self, layout, timestep, cad_visuals, viewer=None, xyz=False, keypad_pose=None):
         self.params = hm.SimParams(timestep_s=timestep)
-        self.model = build_arm(layout, self.params, cad_visuals, xyz=xyz)
+        self.model = build_arm(layout, self.params, cad_visuals, xyz=xyz, keypad_pose=keypad_pose)
         self.data = mujoco.MjData(self.model)
         self.viewer = viewer
         self.taps = {tap["key"]: tap for tap in layout["taps"]}
@@ -156,8 +162,11 @@ class TypingArm:
             self.step(max(1, round(0.01 / dt)))
         raise RuntimeError(f"{axis} failed to settle at {1000 * target:g} mm")
 
-    def prepare_row(self, key):
-        self.move("y", -offset(key))
+    def prepare_row(self, key, correction=None):
+        x_mm, y_mm = correction if correction is not None else (0, 0)
+        if correction is not None:
+            self.move("x", x_mm / 1000)
+        self.move("y", -offset(key) + y_mm / 1000)
         self.move("z", 0)
 
     def finger_pose(self, key, phase, correction=0):
@@ -182,12 +191,12 @@ class TypingArm:
             self.finger_pose(key, phase)
         self.hand(self.home)
 
-    def type(self, sequence, retry=None):
+    def type(self, sequence, retry=None, alignment=None):
         before = self.data.time
         retries = []
         for key in sequence:
             first_edge = len(self.events.events)
-            self.prepare_row(key)
+            self.prepare_row(key, alignment[key] if alignment is not None else None)
             self.nominal_press(key)
             if retry is not None and len(self.events.events) == first_edge and not self.events.down.any():
                 correction = retry(self, key)

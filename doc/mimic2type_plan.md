@@ -4,10 +4,10 @@
 
 - **M1 — Recorder and replay built.** The launcher records every IK solve, and the offline replay reproduced a synthetic-input recording exactly (0 rad error over 1,887 solves). The exit check still needs a webcam recording on the camera machine (section 5, step 5).
 - **M2 — Pilot recorded, calibration tools built.** The dataset contains 100 validated taps, ten per digit. Tools for camera intrinsics, keypad registration with fiducials, the visual timing check, and fingertip projection are tested on synthetic images. Running them on the capture rig is pending. The five-key ordered-pairs capture can use the existing layout. Capture for the full layout also needs the period key. [Pilot dataset](../datasets/README.md) · [Calibration guide](../capture/README.md#6-calibrate-the-camera-and-keypad)
-- **M3 — Deferred.** All hardware work waits until the simulation pipeline (M4a, M5, M6) runs end to end. See section 3 for the order.
+- **M3 — Deferred.** The hardware action plan covers print fit, safe motion, measured arm and key behavior, the scripted baseline, and blind remount comparisons. Follow the milestone order for fitting MuJoCo and enabling learned control. [Hardware validation plan](xyz_hardware_validation.md)
 - **M4a — Full numpad tested with a moving keypad and a moving hand.** The typing-shell baseline covered five keys. The keypad carriage and the printable Y/Z hand arm both passed the 11 singles and 121 ordered pairs in MuJoCo. The Y/Z arm homed cleanly in its raised position and leaves the keypad fixed. The full sequencer and hardware checks are pending. [Typing shells](../hardware/typing_finger/README.md) · [Keypad carriage](#86-full-numpad-coverage-with-a-one-axis-carriage) · [Y/Z arm](../hardware/arm_yz/README.md)
 - **Neural press retry — Trained and evaluated on all 11 keys in the Y/Z arm scene.** The network learned from 136 simulated examples across 36 placements. On 12 held-out placements, the scripted controller passed 60/156 trials, a fixed +0.0325 rad retry passed 115/156, and the neural retry passed 156/156. The earlier five-key fixed-keypad experiment remains available. The M1 and M2 captures were unused in both runs. [Full-numpad checkpoint](../results/m5/arm-yz/README.md) · [Five-key checkpoint](../results/m5/typing-shell/README.md)
-- **XYZ arm — Printable X trim and MuJoCo variant built.** The third axis moves the palm sideways through ±5 mm. A known correction restored exact typing at a +5 mm mounting error in simulation. Estimating the correction from switch feedback and bench validation are pending. [XYZ build and validation](../hardware/arm_xyz/README.md)
+- **XYZ arm — Printable X trim and switch-only calibration tested in MuJoCo.** The third axis moves the palm sideways through ±5 mm. Lateral calibration improved held-out exact strings from 24/32 to 32/32. With the true keypad pose hidden, yaw calibration selected per-key X/Y corrections and improved the ordinary rotated set from 30/32 to 32/32 and the stress set from 14/24 to 24/24. Bench validation is pending. [XYZ arm](../hardware/arm_xyz/README.md) · [Lateral calibration](../results/m5/xyz-calibration/README.md) · [Yaw calibration](../results/m5/xyz-yaw-calibration/README.md)
 
 | Item | Value |
 | --- | --- |
@@ -186,7 +186,7 @@ Typing demonstrations need key labels, and MediaPipe can't detect a press from v
 
 ## 7. M3: Hardware calibration and scripted baseline
 
-Deferred until M4a, M5, and M6 run end to end in simulation (section 3). The steps below are unchanged. When M3 starts, compare its measurements with the M4a assumptions, and check the M4a layout against the measured reach and clearance.
+Deferred until M4a, M5, and M6 run end to end in simulation (section 3). When M3 starts, compare the hardware measurements with the M4a assumptions and check the layout against measured reach and clearance. Use the [XYZ hardware validation plan](xyz_hardware_validation.md) for the ordered bench actions and evidence to record.
 
 ### 7.1 Firmware changes
 
@@ -310,7 +310,7 @@ For fabrication, use the [individual arm STLs](../hardware/arm_yz/print/) and th
 
 The [XYZ upgrade](../hardware/arm_xyz/README.md) places a short, third STS3215-driven slide between the Y carriage and Z tower. The original palm angle and tap poses carry over. The upgrade includes [seven printable designs](../hardware/arm_xyz/print/), a [STEP assembly](../hardware/arm_xyz/arm_assembly.step), and a [combined GLB](../hardware/arm_xyz/combined_arm_and_hand.glb). The MuJoCo probe selects the variant with `--xyz` and keeps X motion above the keypad.
 
-The nominal XYZ probe passed all 11 singles and all 121 ordered pairs. In the two ±5 mm mounting-error checks, opposite X commands restored the nominal placement. The +5 mm mount passed 7/13 trials with X locked and 13/13 with correction. The −5 mm mount passed 13/13 either way. Future calibration work can use switch events to choose the X command. The existing learned press retry still uses the Y/Z scene.
+The nominal XYZ probe passed all 11 singles and all 121 ordered pairs. In the two ±5 mm mounting-error checks, opposite X commands restored the nominal placement. The +5 mm mount passed 7/13 trials with X locked and 13/13 with correction. The −5 mm mount passed 13/13 either way. The [switch-only calibration script](../sim/train_keypad_calibration.py) tests the same arm with the true offset hidden from the controller. The earlier learned press retry still uses the Y/Z scene and simulated key travel.
 
 ## 9. M5: Imitation learning
 
@@ -382,6 +382,7 @@ Simulation (M4a, M5, M6):
 - [ ] Complete the provisional servo-unit map and integrate it with the shared controller.
 - [x] Choose the provisional mount and keys from simulated reach and clearance: keys `1 2 3 4 5` (see the M4a progress notes).
 - [x] Verify physics-driven taps on the five-key mount and all 11 keys with both moving prototypes. Verify nominal ordered pairs for the Y/Z arm and run held-out placement checks with the simulator-trained retry.
+- [x] Verify lateral and yaw calibration on unseen MuJoCo placements using switch events. The controller keeps one session X correction or one per-key X/Y profile for subsequent typing.
 - [ ] Run the full scripted baseline suite with the shared sequencer, then complete the physics-step and sensitivity checks.
 - [ ] Retarget the M2 taps, train the residual policy, and compare it with the simulated baseline (M5).
 - [ ] Refine the policy with PPO in the provisional simulator (M6).
@@ -392,3 +393,4 @@ M3 (servos, deferred until the simulation work runs end to end):
 - [ ] Confirm servo IDs and directions with the numpad removed, and test the watchdog.
 - [ ] Mount the hand and the indexed numpad. Measure fingertip force, key clearance, and command-to-key delay.
 - [ ] Run the quick 30-cycle check on one reachable key, then verify all 11 positions and run the full hardware suite. Save raw logs with the calibration and layout IDs.
+- [ ] After M4b, compare scripted and switch-only typing on paired blind remounts. Record both yaw directions, calibration failures, and exact held-out strings. [Hardware validation plan](xyz_hardware_validation.md#blind-comparison-and-release-decision)

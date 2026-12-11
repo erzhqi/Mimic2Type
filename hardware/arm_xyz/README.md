@@ -10,17 +10,29 @@ The added slide stack lowers the fixed chassis by 24 mm relative to the hand's t
 
 ## Print list
 
-| New or replacement part | Copies |
-| --- | ---: |
-| [XYZ base with X-servo clearance](print/xyz_base.stl) | 1 |
-| [Y carriage with X-stage clearances](print/xyz_y_carriage.stl) | 1 |
-| [X rail bed and servo shelf](print/x_rail_bed.stl) | 1 |
-| [X carriage](print/x_carriage.stl) | 1 |
-| [X rack](print/x_rack.stl) | 1 |
-| [X end stop](print/x_stop.stl) | 2, turn the second one 180° |
-| [24 mm keypad riser](print/keypad_riser.stl) | 1 |
+### TPU
 
-Reuse these Y/Z prints, or print them for a fresh build: [Z tower](../arm_yz/print/z_tower.stl), [forearm](../arm_yz/print/forearm.stl), [wrist adapter](../arm_yz/print/wrist_adapter.stl), [Y rack](../arm_yz/print/y_rack.stl), and [Z rack](../arm_yz/print/z_rack.stl), one each. The XYZ build uses **three** [servo cradles](../arm_yz/print/servo_cradle.stl) and **three** [pinions](../arm_yz/print/pinion.stl) in total. The simulated hand has two [typing shells](../typing_finger/typing_shell.stl).
+| File | Copies | Material |
+| --- | ---: | --- |
+| [typing_shell.stl](../typing_finger/typing_shell.stl) | 1 for the ring finger first, 1 optional for the middle finger | Filaflex 82A TPU, matching Pollen's flexible shell recommendation |
+
+The tip is part of the shell. The current XYZ typing routine uses the ring finger, so one copy is enough to start. [Pollen assembly guide](https://raw.githubusercontent.com/pollen-robotics/AmazingHand/main/docs/AmazingHand_Assembly.pdf#page=2)
+
+### PETG
+
+Use standard PETG for the rigid parts of the first XYZ arm build, including the prototype racks and pinions. Check gear fit and backlash before printing spares. Reuse any matching parts from an existing Y/Z arm. [Prusa PETG guide](https://help.prusa3d.com/article/petg_2059)
+
+| Files | Copies for a fresh arm |
+| --- | ---: |
+| [xyz_base.stl](print/xyz_base.stl), [xyz_y_carriage.stl](print/xyz_y_carriage.stl) | 1 each |
+| [x_rail_bed.stl](print/x_rail_bed.stl), [x_carriage.stl](print/x_carriage.stl), [x_rack.stl](print/x_rack.stl) | 1 each |
+| [x_stop.stl](print/x_stop.stl) | 2, turn the second one 180° during assembly |
+| [keypad_riser.stl](print/keypad_riser.stl) | 1 |
+| [z_tower.stl](../arm_yz/print/z_tower.stl), [forearm.stl](../arm_yz/print/forearm.stl), [wrist_adapter.stl](../arm_yz/print/wrist_adapter.stl) | 1 each |
+| [y_rack.stl](../arm_yz/print/y_rack.stl), [z_rack.stl](../arm_yz/print/z_rack.stl) | 1 each |
+| [servo_cradle.stl](../arm_yz/print/servo_cradle.stl), [pinion.stl](../arm_yz/print/pinion.stl) | 3 each |
+
+A fresh arm uses **19 PETG pieces**. For the first fit check with an existing Amazing Hand, print the TPU ring-finger shell, one servo cradle, and the wrist adapter.
 
 ## Assembly
 
@@ -42,6 +54,10 @@ From the repository root with the pinned Amazing Hand worktree and the MuJoCo en
 ```
 
 `--xyz` adds a slide body between Y and Z and loads the XYZ arm meshes. It leaves the original Y/Z scene available. The X-axis command rate is capped at 20 mm/s. X adjustment is allowed only with the hand raised and all keys up. `--mount-x-mm` simulates a lateral assembly error. `--x-mm` supplies a known correction for testing. This prototype does not infer that correction from keystrokes.
+
+The [switch-only lateral calibration](../../results/m5/xyz-calibration/README.md) estimates one X correction from five tap outcomes. The [yaw calibration experiment](../../results/m5/xyz-yaw-calibration/README.md) uses switch outcomes to select key-specific X/Y corrections in the same XYZ scene.
+
+For physical bring-up and blind remount testing, follow the [hardware validation plan](../../doc/xyz_hardware_validation.md).
 
 The arm's printed chassis and gears are visual meshes in MuJoCo. The drive uses the pinion ratio and idealized position actuators. Finger and keycap contacts drive the simulated switch events. The CAD overlap check samples left, center, and right X positions at the four Y detents and both Z heights. The physical drive still needs fit and backlash testing.
 
