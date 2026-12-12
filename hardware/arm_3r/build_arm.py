@@ -168,14 +168,16 @@ def bounds_overlap(a, b):
                max(getattr(a, n + "min"), getattr(b, n + "min")) > 0.01 for n in "xyz")
 
 
-def verify(components, poses):
+def verify(components, poses, fixtures=None):
     """Check rigid assemblies, including adjacent groups and the spring body."""
+    if fixtures is None:
+        fixtures = {"bench": box((750, 750, 12), (0, 0, DECK_Z - 6))}
+    fixtures = {**fixtures, "numpad_case": box((90, 114, 10), (9.5 - BASE[0], -BASE[1], -16 - BASE[2]))}
     worst = {}
     for angles in poses:
         shapes = {name: pose(shape, group, angles) for name, (group, shape, _) in components.items()}
         shapes["spring"] = spring(angles)
-        shapes["bench"] = box((750, 750, 12), (0, 0, DECK_Z - 6))
-        shapes["numpad_case"] = box((90, 114, 10), (9.5 - BASE[0], -BASE[1], -16 - BASE[2]))
+        shapes.update(fixtures)
         bounds = {name: shape.BoundingBox() for name, shape in shapes.items()}
         for left, right in combinations(shapes, 2):
             if not bounds_overlap(bounds[left], bounds[right]):
@@ -198,18 +200,19 @@ def print_shape(name, shape):
     return shape
 
 
-def export(output, parts, components, angles, preview):
+def export(output, parts, components, angles, preview, *,
+           orient=print_shape, assembly_name="Mimic2Type_3R_compact"):
     print_dir = output / "print"
     print_dir.mkdir(parents=True, exist_ok=True)
     for name, (_, shape) in parts.items():
-        printable = mesh(print_shape(name, shape))
+        printable = mesh(orient(name, shape))
         if not shape.isValid() or len(shape.Solids()) != 1 or not printable.is_volume:
             raise ValueError(f"{name}: expected one valid, watertight solid, got {len(shape.Solids())}")
         printable.apply_translation(-printable.bounds[0])
         printable.export(print_dir / f"{name}.stl")
         print(f"{name}: {printable.extents.round(1)} mm, {shape.Volume()/1000:.1f} cm³", flush=True)
 
-    assembly = cq.Assembly(name="Mimic2Type_3R_compact")
+    assembly = cq.Assembly(name=assembly_name)
     preview_scene = trimesh.Scene()
     preview_transform = trimesh.transformations.rotation_matrix(-math.pi / 2, X)
     posed = {name: (pose(shape, group, angles).translate(BASE), color)

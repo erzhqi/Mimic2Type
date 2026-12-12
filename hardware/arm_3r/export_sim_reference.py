@@ -48,11 +48,12 @@ def combine_preview(arm, cad_path, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--poses", type=Path, default=HERE / "typing_poses.json")
+    parser.add_argument("--stock-shell", action="store_true", help="Use the original Pollen fingertip")
     parser.add_argument("--arm-preview", type=Path, help="Arm-only GLB from the CAD generator")
     parser.add_argument("--preview", type=Path, default=HERE / "combined_arm_and_hand.glb")
     args = parser.parse_args()
     layout = json.loads((hm.TYPING_SHELL / "sim-layout.json").read_text())
-    arm = RotaryTypingArm(layout, 0.001, TORQUE, True, GEOMETRIES["compact"])
+    arm = RotaryTypingArm(layout, 0.001, TORQUE, True, GEOMETRIES["compact"], stock_shell=args.stock_shell)
     export_poses(arm, args.poses)
     if args.arm_preview:
         combine_preview(arm, args.arm_preview, args.preview)

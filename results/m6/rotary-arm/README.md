@@ -36,6 +36,8 @@ Use the project's MuJoCo environment and pinned Amazing Hand worktree, with Trim
 
 The first command trains and evaluates the policy. The second types a full string after probing a keypad mounted 2 mm low and rotated 1.5°. The third opens the passive viewer on macOS. [Checkpoint](policy.json) · [Evaluation data](evaluation.json) · [Training and evaluation source](../../../sim/train_rotary_policy.py)
 
+Add `--stock-shell` to a checkpoint replay to use the original Pollen finger shells. The replay uses the stock fingertip reference and runs a fresh switch calibration. With the stock shell this checkpoint passed the nominal string and 15 of the 16 original held-out placements at 1 ms. [Stock-shell checks and the remaining case contact](../../../doc/rotary_arm_simulation.md#original-pollen-fingertip)
+
 To reproduce the saved evaluation from the checkpoint, write the new report to a separate directory:
 
 ```sh

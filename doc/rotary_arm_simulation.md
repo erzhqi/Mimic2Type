@@ -16,6 +16,19 @@ The [compact hardware prototype](../hardware/arm_3r/README.md) uses these dimens
 
 Loading the compact CAD meshes with `--cad` also passed the 134 scripted trials. The [rotary arm RL experiment](../results/m6/rotary-arm/README.md) uses this scene for switch-calibrated press depth.
 
+### Original Pollen fingertip
+
+The compact arm can also use the stock Amazing Hand finger shells. The `--stock-shell` probe targets the lowest point on the stock ring-finger shell in the nominal hand pose. It uses the same printed arm, fixed wrist, preset ring-finger pose, and counterbalance. A shell swap changes the fingertip reference used by inverse kinematics.
+
+With the aligned keypad and compact CAD loaded, the stock shell passed all **134 scripted trials** at 1 ms, including all 121 ordered pairs, and all 13 default trials at 0.5 ms. Only the ring-finger distal shell contacted the keycaps. Key travel stayed between 3.45 and 3.56 mm, with no case or desk contacts and no torque saturation.
+
+The [saved RL checkpoint](../results/m6/rotary-arm/README.md) also typed the nominal sequence with the stock shell after fresh calibration. With the stock shell it completed 15 of the 16 original held-out placements at 1 ms. In the remaining placement, `9` pressed and released correctly, but the proximal thumb shell contacted the keypad case. The same contact recurred at 0.5 ms. A diagnostic replay at 1 ms cleared the case and completed the string by changing the commanded press height for `9` from −4.5 to −3.0 mm. This was a manual override for that placement.
+
+```sh
+.venv/bin/python sim/probe_rotary_arm.py --geometry compact --cad --counterbalance --stock-shell --pairs
+.venv/bin/mjpython sim/probe_rotary_arm.py --geometry compact --cad --counterbalance --stock-shell --view --sequence '0123456789.'
+```
+
 ```sh
 .venv/bin/python sim/probe_rotary_arm.py --geometry compact --counterbalance --pairs
 .venv/bin/python sim/probe_rotary_arm.py --geometry compact --counterbalance --timestep 0.0005

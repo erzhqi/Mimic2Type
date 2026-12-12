@@ -12,6 +12,8 @@ The [XYZ upgrade](hardware/arm_xyz/README.md) adds a short sideways slide to cor
 
 The [compact rotary arm prototype](hardware/arm_3r/README.md) includes printable parts, an assembly STEP, and an arm-and-hand preview. Its [MuJoCo trials](doc/rotary_arm_simulation.md) cover the full numpad and compare the torque needed with and without shoulder counterbalance.
 
+The [inverted rotary arm prototype](hardware/arm_3r_inverted/README.md) puts the yaw drive below a 20 mm tabletop and mounts with two C-clamps. The largest of its four PETG prints occupies 164.76 × 164.76 mm on a 180 mm bed in the supplied orientation. The clamps grip the servo base directly.
+
 The [rotary arm RL experiment](results/m6/rotary-arm/README.md) trains press depth from switch feedback in the CAD-backed MuJoCo scene.
 
 The [hardware validation plan](doc/xyz_hardware_validation.md) covers mechanical fit, safe homing, the 11-key baseline, and blind remount tests for switch-only calibration.

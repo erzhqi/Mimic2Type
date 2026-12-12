@@ -39,9 +39,9 @@ def placements(seed, count):
 
 
 class TrainingArm(RotaryTypingArm):
-    def __init__(self, timestep=TIMESTEP):
+    def __init__(self, timestep=TIMESTEP, stock_shell=False):
         super().__init__(json.loads(LAYOUT.read_text()), timestep, TORQUE, True,
-                         GEOMETRIES["compact"], cad=True)
+                         GEOMETRIES["compact"], cad=True, stock_shell=stock_shell)
         self.pad = self.model.body("numpad").id
         self.strokes = {}
 
@@ -300,6 +300,7 @@ def main():
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--checkpoint", type=Path, help="Evaluate a trained policy")
     parser.add_argument("--sequence", help="Run one string with a trained policy and live calibration")
+    parser.add_argument("--stock-shell", action="store_true", help="Replay --sequence with Pollen's original shells")
     parser.add_argument("--x-mm", type=float, default=0, help="Hidden lateral keypad offset for --sequence")
     parser.add_argument("--y-mm", type=float, default=0, help="Hidden forward keypad offset for --sequence")
     parser.add_argument("--height-mm", type=float, default=0, help="Hidden keypad height error for --sequence")
@@ -319,7 +320,7 @@ def main():
     if args.sequence is not None:
         if not args.checkpoint or not args.sequence or any(key not in KEYS for key in args.sequence):
             parser.error("--sequence requires --checkpoint and one or more digits or periods")
-        arm = TrainingArm()
+        arm = TrainingArm(stock_shell=args.stock_shell)
         arm.place(place)
         network = load_network(args.checkpoint)
 
@@ -327,13 +328,13 @@ def main():
             startup = arm.reset()
             feedback, probes = arm.calibrate()
             result = arm.type_with(args.sequence, lambda key: DEPTHS_MM[network.choose(key, feedback)])
-            print(json.dumps({"placement": asdict(place), "startup": startup,
+            print(json.dumps({"placement": asdict(place), "stock_shell": args.stock_shell, "startup": startup,
                               "probes": probes, "typing": result}, indent=2))
             return 0 if startup["passed"] and result["passed"] else 1
 
         return run_with_viewer(arm, run) if args.view else run()
-    if args.view or place != Placement():
-        parser.error("--view and keypad offsets require --sequence")
+    if args.view or args.stock_shell or place != Placement():
+        parser.error("--view, --stock-shell, and keypad offsets require --sequence")
     args.output.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         network = load_network(args.checkpoint) if args.checkpoint else train(pool, args)

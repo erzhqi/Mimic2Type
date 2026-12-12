@@ -4,6 +4,8 @@ The prototype mounts the existing Pollen Amazing Hand on a three-axis arm with b
 
 [Assembly STEP](arm_assembly.step) · [Arm, hand, and numpad preview](combined_arm_and_hand.glb) · [CAD source](build_arm.py) · [Working joint poses](typing_poses.json) · [MuJoCo results](../../doc/rotary_arm_simulation.md)
 
+For a removable table-edge mount with the yaw servo below the tabletop, use the [inverted rotary arm variant](../arm_3r_inverted/README.md).
+
 ## Status
 
 The five new STLs are watertight. The rigid assembly cleared 62 sampled CAD poses, and the simplified MuJoCo arm with shoulder counterbalance passed 134 trials on the aligned keypad. The physical build is awaiting fit, spring-force, and loaded motion checks. The joint table provides relative CAD and simulation targets. Bench zeroing, motion limits, and hardware control still need to be implemented for this arm.
@@ -12,7 +14,7 @@ The five new STLs are watertight. The rigid assembly cleared 62 sampled CAD pose
 
 | Material | File | Copies |
 | --- | --- | ---: |
-| TPU | [Adjusted ring-finger typing shell](../typing_finger/typing_shell.stl), if you still need this revision | 1 |
+| TPU | [Adjusted ring-finger typing shell](../typing_finger/typing_shell.stl), optional for the rotary arm | 1 if used |
 | PETG | [Base plate](print/base_plate.stl) | 1 |
 | PETG | [Overhead stand](print/overhead_stand.stl) | 1 |
 | PETG | [Yaw carriage](print/yaw_carriage.stl) | 1 |
@@ -48,6 +50,8 @@ From the repository root, with the pinned Amazing Hand worktree and MuJoCo envir
 Use `--sequence` for a custom string of digits and periods. With the default sequences, `--pairs` adds all 121 ordered pairs. The viewer command above is for macOS. The probe reports startup and per-sequence switch events, peak joint torque, and contacts as JSON. A failed startup or typing trial produces a nonzero exit status.
 
 The `--cad` option imports the prototype meshes and requires Trimesh 5.2.4. In this scene, the neural policy chooses arm press depth, scripted inverse kinematics drives the arm joints, and the hand servos hold a preset finger pose. [RL checkpoint, evaluation, and usage](../../results/m6/rotary-arm/README.md)
+
+Add `--stock-shell` to use the original Pollen finger shells with the stock fingertip reference. The arm and wrist mount use the same print files. [Stock-shell simulation checks](../../doc/rotary_arm_simulation.md#original-pollen-fingertip)
 
 ## Rebuild the CAD
 
