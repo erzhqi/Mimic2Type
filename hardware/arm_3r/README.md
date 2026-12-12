@@ -41,10 +41,13 @@ From the repository root, with the pinned Amazing Hand worktree and MuJoCo envir
 ```sh
 .venv/bin/python sim/probe_rotary_arm.py --geometry compact --counterbalance --sequence '0123456789.'
 .venv/bin/python sim/probe_rotary_arm.py --geometry compact --counterbalance --pairs
+.venv/bin/python sim/probe_rotary_arm.py --geometry compact --cad --counterbalance --pairs
 .venv/bin/mjpython sim/probe_rotary_arm.py --geometry compact --counterbalance --view --sequence '90.12'
 ```
 
 Use `--sequence` for a custom string of digits and periods. With the default sequences, `--pairs` adds all 121 ordered pairs. The viewer command above is for macOS. The probe reports startup and per-sequence switch events, peak joint torque, and contacts as JSON. A failed startup or typing trial produces a nonzero exit status.
+
+The `--cad` option imports the prototype meshes and requires Trimesh 5.2.4. In this scene, the neural policy chooses arm press depth, scripted inverse kinematics drives the arm joints, and the hand servos hold a preset finger pose. [RL checkpoint, evaluation, and usage](../../results/m6/rotary-arm/README.md)
 
 ## Rebuild the CAD
 

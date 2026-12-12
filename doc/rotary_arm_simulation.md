@@ -14,6 +14,8 @@ With the shoulder spring, the compact arm passed **134/134 trials** at the 0.49 
 
 The [compact hardware prototype](../hardware/arm_3r/README.md) uses these dimensions and replaces the ideal torsion spring with an extension spring between two shoulder lugs. Its CAD checks use rigid envelopes at the sampled typing poses. Measured mass, center of mass, backlash, and loaded response are needed for hardware validation.
 
+Loading the compact CAD meshes with `--cad` also passed the 134 scripted trials. The [rotary arm RL experiment](../results/m6/rotary-arm/README.md) uses this scene for switch-calibrated press depth.
+
 ```sh
 .venv/bin/python sim/probe_rotary_arm.py --geometry compact --counterbalance --pairs
 .venv/bin/python sim/probe_rotary_arm.py --geometry compact --counterbalance --timestep 0.0005

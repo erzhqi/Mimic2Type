@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
+from functools import lru_cache
 import itertools
 import json
 import time
@@ -25,6 +26,7 @@ DEPTH = -0.0065
 TCP_SPEED = 0.060
 WRIST = "r_wrist_interface"
 TIP = "finger3_typing_tip"
+CAD = hm.ROOT / "hardware" / "arm_3r"
 
 
 @dataclass(frozen=True)
@@ -74,7 +76,55 @@ def position_ik(target, fingertip, geometry):
     return angles
 
 
-def build_scene(layout, params, torque, spring_rates, geometry):
+@lru_cache(maxsize=1)
+def compact_cad():
+    """Recover body-local meshes from the assembled CAD preview over key 5."""
+    import trimesh
+
+    scene = trimesh.load_scene(CAD / "combined_arm_and_hand.glb")
+    raised = json.loads((CAD / "typing_poses.json").read_text())["raised_deg"]["5"]
+    yaw, shoulder, elbow = np.deg2rad(raised)
+    c, s = np.cos(yaw), np.sin(yaw)
+    rz = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    rs = rz @ rotation_x(shoulder)
+    geom = GEOMETRIES["compact"]
+    base = np.array(geom.base)
+    frames = (
+        ("world", np.zeros(3), np.eye(3), ("base_plate", "overhead_stand", "yaw_cradle", "yaw_servo")),
+        ("base_yaw", base, rz, ("yaw_carriage", "yaw_horn", "shoulder_cradle", "shoulder_servo")),
+        ("shoulder", base, rs, ("upper_link", "shoulder_horn", "elbow_cradle", "elbow_servo")),
+        ("elbow", base + rs @ [0, geom.links[0], 0], rs @ rotation_x(elbow),
+         ("forearm_with_wrist_mount", "elbow_horn")),
+    )
+    gltf_up = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])
+    shapes = []
+    for parent, origin, rotation, names in frames:
+        for name in names:
+            transform, mesh_name = scene.graph[name]
+            mesh = scene.geometry[mesh_name]
+            vertices = trimesh.transform_points(mesh.vertices, transform)
+            local = (vertices @ gltf_up - origin) @ rotation
+            rgba = mesh.visual.vertex_colors[0] / 255
+            shapes.append((parent, name, local.ravel(), mesh.faces.ravel(), rgba))
+    return shapes
+
+
+def add_compact_cad(spec):
+    # MuJoCo uses convex hulls for mesh contacts. Keep them out of self-collision.
+    moving = {"yaw_carriage", "upper_link", "elbow_cradle", "elbow_servo", "forearm_with_wrist_mount"}
+    for parent, name, vertices, faces, rgba in compact_cad():
+        asset = f"cad_{name}"
+        spec.add_mesh(name=asset, uservert=vertices, userface=faces, maxhullvert=64)
+        spec.body(parent).add_geom(name=asset, type=mujoco.mjtGeom.mjGEOM_MESH,
+                                  meshname=asset, contype=4 if name in moving else 0,
+                                  conaffinity=0, mass=0, rgba=rgba)
+    for name in ("desk", "numpad_case", *(f"keycap_{key}" for key in hm.geo.LAYOUT)):
+        spec.geom(name).conaffinity |= 4
+    for name in ("pedestal", "link_shoulder", "link_elbow"):
+        spec.geom(name).rgba[3] = 0
+
+
+def build_scene(layout, params, torque, spring_rates, geometry, cad=False):
     mount = hm.Mount(**layout["mount"])
     hand = hm.build_spec(params, mount, numpad=False, typing_shell=True)
     # Use the known linkage branch from the XYZ arm's raised, collision-free motion.
@@ -142,18 +192,22 @@ def build_scene(layout, params, torque, spring_rates, geometry):
     spec.attach(hand, frame=parent.add_frame(), prefix="", suffix="")
     hm.add_numpad(spec, params)
     spec.geom("numpad_case").contype, spec.geom("numpad_case").conaffinity = 2, 1
+    if cad:
+        add_compact_cad(spec)
     model = spec.compile()
     seeded = {j.name: sample.joint(j.name).qpos.copy() for j in hand.joints}
     return model, seeded, sample.ctrl[reference.motor_ids].copy(), wrist_rotation @ contact_body
 
 
 class RotaryTypingArm:
-    def __init__(self, layout, timestep, torque, counterbalance=False, geometry=GEOMETRIES["original"]):
+    def __init__(self, layout, timestep, torque, counterbalance=False, geometry=GEOMETRIES["original"], cad=False):
+        if cad and geometry != GEOMETRIES["compact"]:
+            raise ValueError("The CAD meshes match the compact geometry")
         self.params = hm.SimParams(timestep_s=timestep)
         self.geometry = geometry
         self.spring_rates = np.array(geometry.spring_rates) if counterbalance else np.zeros(3)
         self.model, self.seeded, self.finger_ctrl, self.tip_reference = build_scene(
-            layout, self.params, torque, self.spring_rates, geometry)
+            layout, self.params, torque, self.spring_rates, geometry, cad)
         self.data = mujoco.MjData(self.model)
         self.viewer = None
         self.events = KeyEvents(self.model, self.params)
@@ -193,18 +247,21 @@ class RotaryTypingArm:
             self.viewer.sync()
             time.sleep(16 * self.model.opt.timestep)
 
-    def reset(self):
+    def seed_at(self, position, settle):
         hm.zero_state(self.model, self.data)
         self.events = KeyEvents(self.model, self.params)
-        self.position = self.raised("5")
+        self.position = position
         angles = position_ik(self.position, self.tip_reference, self.geometry)
         self.data.qpos[self.joints] = angles
         for name, value in self.seeded.items():
             self.data.joint(name).qpos[:] = value
         self.data.ctrl[self.finger_ids] = self.finger_ctrl
         mujoco.mj_forward(self.model, self.data)
-        self.hold(0.30)
+        self.hold(settle)
         return self.report(())
+
+    def reset(self):
+        return self.seed_at(self.raised("5"), 0.30)
 
     @staticmethod
     def raised(key):
@@ -215,8 +272,7 @@ class RotaryTypingArm:
         for _ in range(round(seconds / self.model.opt.timestep)):
             self.advance(angles)
 
-    def move(self, position):
-        start = self.position.copy()
+    def transition(self, start, position):
         distance = position - start
         dt = self.model.opt.timestep
         # Validate the complete path before moving and cap the peak joint speed.
@@ -230,7 +286,11 @@ class RotaryTypingArm:
         for i in range(1, steps + 1):
             t = i / steps
             target = start + distance * t * t * (3 - 2 * t)
-            self.advance(position_ik(target, self.tip_reference, self.geometry))
+            yield position_ik(target, self.tip_reference, self.geometry)
+
+    def move(self, position):
+        for angles in self.transition(self.position, position):
+            self.advance(angles)
         self.position = position
 
     def report(self, sequence):
@@ -272,10 +332,13 @@ def main():
     parser.add_argument("--pairs", action="store_true")
     parser.add_argument("--view", action="store_true")
     parser.add_argument("--geometry", choices=GEOMETRIES, default="original")
+    parser.add_argument("--cad", action="store_true", help="Use compact prototype CAD meshes")
     parser.add_argument("--timestep", type=float, default=0.001)
     parser.add_argument("--torque-nm", type=float, default=TORQUE)
     parser.add_argument("--counterbalance", action="store_true", help="Use the selected geometry's torsion springs")
     args = parser.parse_args()
+    if args.cad and args.geometry != "compact":
+        parser.error("--cad requires --geometry compact")
     sequences = args.sequence or [*KEYS, "0123456789.", "9.090"]
     if args.pairs:
         sequences += ["".join(pair) for pair in itertools.product(KEYS, repeat=2)]
@@ -283,7 +346,8 @@ def main():
             or any(not text or any(key not in KEYS for key in text) for text in sequences)):
         parser.error("Use a positive step and torque limit and nonempty digit/period sequences")
     layout = json.loads((hm.TYPING_SHELL / "sim-layout.json").read_text())
-    arm = RotaryTypingArm(layout, args.timestep, args.torque_nm, args.counterbalance, GEOMETRIES[args.geometry])
+    arm = RotaryTypingArm(layout, args.timestep, args.torque_nm, args.counterbalance,
+                         GEOMETRIES[args.geometry], args.cad)
 
     def run():
         startup = arm.reset()

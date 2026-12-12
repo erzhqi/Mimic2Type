@@ -9,6 +9,7 @@
 - **Neural press retry — Trained and evaluated on all 11 keys in the Y/Z arm scene.** The network learned from 136 simulated examples across 36 placements. On 12 held-out placements, the scripted controller passed 60/156 trials, a fixed +0.0325 rad retry passed 115/156, and the neural retry passed 156/156. The earlier five-key fixed-keypad experiment remains available. The M1 and M2 captures were unused in both runs. [Full-numpad checkpoint](../results/m5/arm-yz/README.md) · [Five-key checkpoint](../results/m5/typing-shell/README.md)
 - **XYZ arm — Printable X trim and switch-only calibration tested in MuJoCo.** The third axis moves the palm sideways through ±5 mm. Lateral calibration improved held-out exact strings from 24/32 to 32/32. With the true keypad pose hidden, yaw calibration selected per-key X/Y corrections and improved the ordinary rotated set from 30/32 to 32/32 and the stress set from 14/24 to 24/24. Bench validation is pending. [XYZ arm](../hardware/arm_xyz/README.md) · [Lateral calibration](../results/m5/xyz-calibration/README.md) · [Yaw calibration](../results/m5/xyz-yaw-calibration/README.md)
 - **Compact rotary arm — Printable prototype and scripted MuJoCo baseline.** The rigid-wrist arm uses three STS3215-C001 servos and 100 mm and 50 mm link spacings. With shoulder counterbalance, it passed all 134 simulated trials, including every ordered pair. The prototype CAD passed 62 rigid clearance checks. Fit, spring force, servo zeroing, and loaded motion are pending on the bench. [Build and usage guide](../hardware/arm_3r/README.md) · [Simulation results](rotary_arm_simulation.md)
+- **M6 rotary arm RL — Switch-calibrated press depth tested in MuJoCo.** The policy trained on 2,400 taps in the CAD-backed scene. After one to three probes of `5`, it typed all 176 requested keys across 16 held-out placements with zero bottom-outs. The calibrated switch rule matched that result, and the fixed-depth baseline completed 13 of 16 strings. Lateral correction and hardware validation remain pending. [Checkpoint, results, and usage](../results/m6/rotary-arm/README.md)
 
 | Item | Value |
 | --- | --- |
@@ -329,6 +330,8 @@ The [full-numpad Y/Z arm checkpoint](../results/m5/arm-yz/README.md) learns a bo
 4. **Evaluate.** Run the policy inside the sequencer in simulation on held-out sequences and compare with the simulated scripted baseline. After M3 and M4b, retarget again with the fitted kinematics, retrain or re-evaluate in the calibrated simulator, and run the hardware test suite with M3's limits. An end-to-end network trained on the same data can be added as a comparison.
 
 ## 10. M6: Imitation plus RL
+
+A first [rotary arm RL experiment](../results/m6/rotary-arm/README.md) uses one-step Q-learning to select arm press depth after a short switch calibration. In the CAD-backed compact-arm scene, it matched the calibrated rule on 16/16 exact held-out strings and exceeded the fixed-depth baseline's 13/16. Scripted inverse kinematics drives the three arm joints, and the hand servos hold a preset ring-finger pose.
 
 Refine the M5 policy with PPO in the M4 simulator, following PianoMime's IK-plus-residual setup. Begin with one key on CPU MuJoCo and add keys once it works. [PianoMime, Appendices C and D](https://arxiv.org/html/2407.18178#A3)
 
