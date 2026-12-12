@@ -10,6 +10,8 @@ The [Y/Z arm build guide](hardware/arm_yz/README.md) links the individual print 
 
 The [XYZ upgrade](hardware/arm_xyz/README.md) adds a short sideways slide to correct mounting offsets. Its print files, combined CAD, and MuJoCo commands are listed in the build guide.
 
+The [compact rotary arm prototype](hardware/arm_3r/README.md) includes printable parts, an assembly STEP, and an arm-and-hand preview. Its [MuJoCo trials](doc/rotary_arm_simulation.md) cover the full numpad and compare the torque needed with and without shoulder counterbalance.
+
 The [hardware validation plan](doc/xyz_hardware_validation.md) covers mechanical fit, safe homing, the 11-key baseline, and blind remount tests for switch-only calibration.
 
 The [trained 11-key MuJoCo policy](results/m5/arm-yz/README.md) includes the checkpoint, run commands, and comparison with scripted typing.
