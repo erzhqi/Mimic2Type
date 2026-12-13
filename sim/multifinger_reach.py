@@ -19,6 +19,7 @@ Run from the repository root:
 
 import argparse
 import json
+import time
 
 import mujoco
 import numpy as np
@@ -125,6 +126,9 @@ class FixedArmHand(RotaryTypingArm):
                     self.collision_names.add(self.model.geom(first).name)
                 if first in self.key_caps:
                     self.key_contact_geoms.add(self.model.geom(second).name)
+        if self.viewer is not None and self.step_count % 16 == 0:
+            self.viewer.sync()
+            time.sleep(16 * self.model.opt.timestep)
 
     def seed_held(self, joints, homes):
         """Zero the scene, place the arm at `joints`, settle all fingers at home.

@@ -14,17 +14,21 @@ and reports arm moves and simulated time against the one-finger baseline
 Run from the repository root:
 
     .venv/bin/python sim/multifinger_plan.py --sequence 0123456789.
+
+Add --view to watch the typing run in the MuJoCo viewer (needs a display; the
+planning happens first, so only the final run plays back in the window).
 """
 
 import argparse
 import json
+import os
 
 import mujoco
 import numpy as np
 
 import hand_model as hm
 import kinematics as kn
-from probe_rotary_arm import GEOMETRIES, KEYS, position_ik
+from probe_rotary_arm import GEOMETRIES, KEYS, position_ik, run_with_viewer
 from multifinger_reach import FixedArmHand, WRIST, reach_map, TYPING_FINGERS
 
 NUMPAD = set("0123456789.")
@@ -274,9 +278,16 @@ def main():
     parser.add_argument("--plan-only", action="store_true", help="Print the plan, do not simulate")
     parser.add_argument("--no-validate", action="store_true",
                         help="Skip per-pose physics switch-closure validation (grid-only plan)")
+    parser.add_argument("--view", action="store_true",
+                        help="Show the typing run in the MuJoCo viewer (needs a display)")
     args = parser.parse_args()
     if not args.sequence or set(args.sequence) - set(KEYS):
         parser.error("sequence must be nonempty digits and periods")
+    if args.view and args.plan_only:
+        parser.error("--view has nothing to show with --plan-only")
+    if args.view and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        parser.error("--view needs a display (DISPLAY/WAYLAND_DISPLAY is unset); "
+                     "run on a machine with a GUI, or drop --view for a headless run")
 
     layout = json.loads((hm.TYPING_SHELL / "sim-layout.json").read_text())
     config = json.loads((hm.ROOT / "config" / "sim-provisional.json").read_text())
@@ -284,6 +295,8 @@ def main():
     geometry = GEOMETRIES[args.geometry]
     arm = MultiFingerArm(layout, args.timestep, geometry, homes)
 
+    # Plan before opening the viewer so its physics validation (many trial taps)
+    # does not play back in the window; the viewer shows only the final run.
     steps = arm.plan(args.sequence, list(candidate_poses()), validate=not args.no_validate)
     print(f"Plan for {args.sequence!r}: {len(steps)} palm pose(s)")
     for palm_mm, joints, cover, chunk in steps:
@@ -292,7 +305,8 @@ def main():
     if args.plan_only:
         return 0
 
-    report = arm.type_sequence(steps)
+    report = run_with_viewer(arm, lambda: arm.type_sequence(steps)) if args.view \
+        else arm.type_sequence(steps)
     print(json.dumps({"sequence": args.sequence, "passed": report["passed"],
                       "arm_moves": report["arm_moves"], "time_s": report["time_s"],
                       "baseline_one_finger_moves": len(args.sequence),
