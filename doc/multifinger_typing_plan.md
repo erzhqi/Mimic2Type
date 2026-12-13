@@ -247,15 +247,48 @@ never closes and the extra-flex loop only curls the finger further away. The gri
 on the good branch. The physics switch-closure validation rejects such cells and
 the planner routes `456` to the ring finger instead (`rrr`), which tracks cleanly.
 
-**Residual (deferred to Stage 3):** several taps still bottom out at ~4 mm full
-key travel. That harshness is the natural per-finger press-depth RL target and is
-out of scope for Stage 2. The per-tap re-seed shortcut (held pose re-settled
-before each tap; its settle steps excluded from the reported time) also remains;
-sequential typing should instead return the finger to a neutral hover.
+**Residual (resolved below in Stage 3.1):** in the first end-to-end run several
+taps bottomed out at ~4 mm full key travel. The per-tap re-seed shortcut (held
+pose re-settled before each tap; its settle steps excluded from the reported
+time) remains; sequential typing should instead return the finger to a neutral
+hover.
+
+### Stage 3.1 — per-finger press depth: a calibrated depth rule, not RL
+
+The Stage 2 residual (keys bottoming out at ~4 mm) came from the press
+primitive, not from any hard limit. The old `finger_tap` descended to a fixed
+`PRESS_MM = −4.5` (already 0.5 mm past bottom-out) and then ran an unbounded
+extra-flex that drove most keys to full 4 mm travel.
+
+Before building the planned per-finger depth RL, a depth sweep
+(`sim/probe_finger_depth.py`) measured the actual press response for every
+committed tap of `0123456789.`:
+
+      .venv/bin/python sim/probe_finger_depth.py --sequence 0123456789.
+
+The response is smooth and monotonic for every tap (≈0.7 mm travel per mm of
+commanded depth), consistent across fingers and abduction. The 2.0 mm switch
+closes at a commanded depth of about −4.5 to −5.0 mm with only **2.0–2.3 mm**
+key travel, and **no tap needs to bottom out**. A single switch-calibrated depth
+already captures the available value, so RL would add a full training loop for
+no measurable gain — exactly the case the plan says to *not* learn.
+
+Fix (in `finger_tap`): descend to a commanded `depth_mm` (default −5.0) and
+settle; only if the switch has not closed (grid undershoot at off-nominal poses)
+flex further, settling a few steps per increment and stopping the instant the
+switch closes so the fallback does not overshoot either. Result on
+`0123456789.`: still passes with 3 arm moves in 10.41 s, and **0 of 11 taps
+bottom out** (travel now 2.0–3.2 mm, down from six taps at ~4 mm). Stage 1
+`--validate-press` also improves (travel 2.4–3.5 mm vs 4 mm, still 5/5).
+
+Stage 3.2 (learned finger/arm decision) and 3.3 (continuous joint corrections)
+stay gated: 3.2 only "if the Stage 2 heuristic underperforms," and it currently
+types the nominal string cleanly, so neither is active work.
 
 ### Checklist
 
 - [x] Stage 1 — reachability map and feasibility proven; scripted press primitive validated in MuJoCo at the nominal palm pose
-- [x] Stage 2 — accurate palm IK, coverage model, and greedy planner done; per-pose physics switch-closure validation drops grid cells where the parallel linkage flips branch, so `0123456789.` types end-to-end (4 poses, 3 arm moves, 10.585 s vs 27.472 s baseline), every key a clean down/up
-- [ ] Stage 3 — per-finger depth RL (replaces the fixed extra-flex and the ~4 mm bottom-out), then (if needed) learned finger/arm decisions
-- [ ] Speed — higher finger-press speed caps, motion overlap, time-penalized reward; also the ~284 s grid coverage sweep in `plan` could be cached/narrowed
+- [x] Stage 2 — accurate palm IK, coverage model, and greedy planner done; per-pose physics switch-closure validation drops grid cells where the parallel linkage flips branch, so `0123456789.` types end-to-end (4 poses, 3 arm moves, ~10.4 s vs 27.472 s baseline), every key a clean down/up
+- [x] Stage 3.1 — per-finger press depth solved without RL: a switch-calibrated depth (−5.0 mm) plus a gentle switch-stop fallback replaces the fixed extra-flex; 0/11 taps bottom out (2.0–3.2 mm travel). A depth sweep (`sim/probe_finger_depth.py`) showed the response is clean, so no training loop is warranted.
+- [ ] Stage 3.2/3.3 — gated: learned finger/arm decision only if the Stage 2 heuristic underperforms (it does not today); continuous joint corrections last
+- [ ] Speed — higher finger-press speed caps, motion overlap, time-penalized reward; also the ~284 s grid coverage sweep in `plan` could be cached/narrowed; replace the per-tap re-seed with a neutral-hover return between taps

@@ -149,15 +149,19 @@ class FixedArmHand(RotaryTypingArm):
         self.collision_names.clear()
         self.key_contact_geoms.clear()
 
-    def finger_tap(self, finger, key, column, kin, joints, height, max_extra_flex=0.6):
+    def finger_tap(self, finger, key, column, kin, joints, height, depth_mm=-5.0,
+                   max_extra_flex=0.6):
         """Approach/press/retract one finger over `key` while the arm holds `joints`.
 
-        Descends to the grid-predicted press flexion, then closes the loop: if
-        the key switch has not closed, keeps flexing in the pressing direction
-        (grid geometry under-predicts tip depth at extreme abduction) until the
-        switch closes or an extra-flex bound, then dwells and retracts.
+        Descends to the grid flexion that reaches `depth_mm` below the keycap top
+        and settles there. A depth of about -5.0 mm closes the 2.0 mm switch with
+        a light ~2.0-2.3 mm key travel across fingers and abduction (see
+        sim/probe_finger_depth.py), so the key is not bottomed out. If the
+        open-loop press still falls short of closing the switch -- the grid
+        undershoots tip depth at off-nominal poses -- it then flexes further, up
+        to `max_extra_flex`, stopping as soon as the switch closes.
         """
-        tap = kin.press_column(finger, column, height)
+        tap = kin.press_column(finger, column, height, depth_mm=depth_mm)
         if tap is None:
             return {"passed": False, "error": "no monotonic press stroke"}
         start_row, press_row = tap
@@ -177,21 +181,28 @@ class FixedArmHand(RotaryTypingArm):
         def switch_closed():
             return -1000 * self.data.qpos[key_qpos] >= self.params.key.actuation_mm
 
-        ramp(flex_app, flex_app, 0.12)           # settle at hover
-        ramp(flex_app, flex_press, 0.18)          # descend to predicted press
+        ramp(flex_app, flex_app, 0.12)             # settle at hover
+        ramp(flex_app, flex_press, 0.18)           # descend to the commanded depth
         self.set_finger(finger, flex_press, abd)
-        for _ in range(round(0.06 / dt)):          # settle before checking
+        for _ in range(round(0.10 / dt)):          # settle at depth
             self.hold_arm(joints)
-        # Close the loop on the switch if the open-loop press fell short.
+        # Only if the commanded depth did not close the switch (grid undershoot),
+        # flex a little further, stopping the instant the switch closes. Settle a
+        # few steps per increment so the switch reading does not lag the command
+        # and overshoot the closing point.
         flex_now = flex_press
-        extra_steps = round(0.30 / dt)
-        for _ in range(extra_steps):
+        increments = round(0.30 / dt)
+        settle_per = 3
+        for _ in range(increments):
             if switch_closed():
                 break
-            flex_now += direction * max_extra_flex / extra_steps
+            flex_now += direction * max_extra_flex / increments
             self.set_finger(finger, flex_now, abd)
-            self.hold_arm(joints)
-        for _ in range(round(0.10 / dt)):          # dwell pressed
+            for _ in range(settle_per):
+                self.hold_arm(joints)
+                if switch_closed():
+                    break
+        for _ in range(round(0.06 / dt)):          # brief dwell pressed
             self.hold_arm(joints)
         ramp(flex_now, flex_app, 0.18)             # retract
         ramp(flex_app, flex_app, 0.10)             # back to hover
