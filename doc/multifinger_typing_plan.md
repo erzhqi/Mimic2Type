@@ -1,0 +1,257 @@
+# Multi-finger typing with arm-assisted repositioning
+
+## Motivation
+
+Today the rotary-arm controller types with **one finger**. The learned policy
+(`sim/train_rotary_policy.py`, [M6 results](../results/m6/rotary-arm/README.md))
+chooses only an arm **press depth** per key; scripted inverse kinematics drives
+the three arm joints to put the single stock ring fingertip over every key, and
+the hand holds one preset finger pose throughout. So the arm moves for every
+keystroke and the other fingers never type. This is slow and wastes the hand's
+eight finger servos.
+
+The goal is the human strategy: **type with several fingers from a fixed palm
+pose, and move the arm only when no finger can reach the next key.** Fewer arm
+moves means faster typing and lower peak arm torque.
+
+## What already exists (and the key constraint)
+
+A full **fixed-palm multi-finger kinematics layer** is already built and tested,
+but it is not connected to the arm or to RL:
+
+- `sim/hand_model.py` precomputes a finger pose grid (`compute_grid` /
+  `load_grid`): for every `(flex, abd)` motor pose of each of the four fingers
+  it stores the shell body poses in the hand frame. Each finger has two motors
+  (`m1 = abd + flex`, `m2 = abd - flex`).
+- `sim/kinematics.py` turns that grid into press paths and clearances with **no
+  physics**: `press_column` finds the flexion stroke that lowers a fingertip
+  from hover to a commanded depth; `top_margins` scores how well a finger's tap
+  lands inside a keycap top; `evaluate_tap` returns full clearances to
+  neighboring keycaps, the desk, and idle fingers.
+- `sim/mount_search.py` searches palm position/yaw/pitch, assigns each key to
+  the finger with the largest margin, ranks mounts, and writes a per-finger key
+  **assignment** and finger **home** poses to `config/sim-provisional.json`.
+- `hardware/typing_finger` adds the narrow printed typing shell to
+  `TYPING_FINGERS = (1, 2)` (middle and ring). Index (finger 0) and thumb
+  (finger 3) currently carry only the stock shells.
+
+**The constraint that shaped the one-finger fallback:** `mount_search.py`
+already found that with the palm fixed, *no single mount reaches all of `0`–`9`
+and `.`*. A finger's two joints sweep its tip along a curve, and that curve
+crosses only a few keycaps. The compact numpad plus narrow shells reach at most
+a handful of keys from one palm pose. That is exactly why the later rotary-arm
+work fell back to one finger plus an arm move per key.
+
+**The missing piece is the combination.** Nobody has let the arm reposition the
+palm between finger presses. Fingers cover a cluster of keys cheaply; the arm
+re-centers the palm over the next cluster only when needed. This plan builds
+that combination and only then extends RL.
+
+## Scope and non-goals
+
+- **In scope:** multi-finger typing for the 11 numpad keys (`0`–`9`, `.`) on the
+  **compact rotary arm** (`GEOMETRIES["compact"]`, CAD-backed scene), measured in
+  MuJoCo. Fingers: start with the two existing typing shells (middle, ring);
+  evaluate adding a third (index).
+- **Non-goals (for now):** hardware bring-up, QWERTY/general manipulation,
+  continuous learned finger control, and the SO-ARM100 or inverted arms (those
+  reuse the same hand, so the Stage 1–2 primitives should transfer, but we tune
+  and validate on the compact arm first).
+
+All results are MuJoCo-only and inherit the existing scene's provisional masses,
+servo model, and contact assumptions. A "pass" still means the exact key-down /
+key-up switch sequence, no stray key contacts, no obstacle contacts, and no
+saturated actuator steps, per the current `report()` checks.
+
+## Staged plan
+
+### Stage 1 — Multi-finger typing is *possible* without RL (kinematics + scripted)
+
+Prove the hand can press each of the 11 keys with one of the available typing
+fingers from a **fixed arm/palm pose**, using scripted finger strokes, and map
+which finger can reach which key from a given palm pose.
+
+Deliverables:
+
+1. A **per-finger reachability map**: given a palm pose (the arm's yaw/shoulder/
+   elbow fixed), for each finger and key report whether that finger can tap the
+   key and with what top margin and clearances. Build this on the existing
+   `HandKinematics` / `column_paths` / `top_margins` / `evaluate_tap`, reusing
+   the arm's palm pose instead of the free mount search.
+2. A scripted **"press key K with finger F"** primitive that commands that
+   finger's two servos through the approach→press→retract flexion stroke while
+   the arm holds position and the other fingers stay at their home poses.
+3. Probe validation: from a fixed arm pose, press every key reachable by middle
+   and ring, confirming exactly one switch per key and no extra key-contact
+   geoms or self-collisions (the probe's `report()` already flags these).
+
+Gate: if two fingers cannot jointly cover enough adjacent keys from realistic
+palm poses to beat one finger, decide whether to add the index typing shell
+before continuing. This is the kinematic feasibility gate; do not let later
+stages paper over a reach problem with deeper presses.
+
+### Stage 2 — Planner: assign keys to fingers, move the arm only when needed
+
+Add a planner that, for a target string, decides for each character whether a
+finger can reach it from the current palm pose (cheap, fast, no arm move) and
+otherwise picks a new palm pose and repositions the arm.
+
+Deliverables:
+
+1. A **coverage model**: from the Stage 1 reachability map, a function from palm
+   pose to the set of reachable (finger, key) taps with margins.
+2. A **greedy / short-horizon planner**: walk the string; press with a reachable
+   finger when possible; when the next key is unreachable, choose a palm pose
+   that maximizes the run of upcoming reachable keys, move the arm there, then
+   continue. Objective is total time, which rewards finger presses over arm
+   moves and arm poses that cover long runs.
+3. End-to-end scripted typing of `0123456789.` with the planner, reporting the
+   number of arm moves, the finger used per key, total simulated time, peak arm
+   torque, and the same pass checks as today.
+
+Gate: the planner must type the nominal string with fewer arm moves and less
+time than today's one-finger baseline, with zero stray contacts. Most of the
+speed-up is expected here, before any RL.
+
+### Stage 3 — RL, narrowed to what the planner cannot do by hand
+
+Extend learning only where a hand-written planner leaves value on the table,
+keeping the current design's strength (robust switch-calibrated press depth
+under hidden keypad offsets). In increasing order of risk:
+
+1. **Per-finger press depth** — direct generalization of today's policy. Action
+   becomes depth *per finger* (fingers at different extensions bottom out
+   differently). Reuse the existing `QNetwork` with the feature vector extended
+   by finger id. Low risk.
+2. **Finger-vs-arm decision and finger assignment as a learned policy** — only
+   if the Stage 2 heuristic underperforms. This is sequential (the choice for
+   key *i* changes reachability for key *i+1*), so move from one-step Q-learning
+   to a short-horizon method (DQN with lookahead or a small actor-critic). Add a
+   **time penalty** to the reward so the policy prefers finger presses and short
+   strokes.
+3. **Continuous finger joint corrections** under calibration feedback — last,
+   because continuous finger control raises self- and case-collision risk a lot.
+
+## Speed improvements (largely independent of finger count)
+
+Current timing is dominated by conservative scripted motion, so some speed is
+available without RL:
+
+- `TCP_SPEED = 60 mm/s`, `MAX_JOINT_SPEED = 1.8 rad/s`, and fixed dwells
+  (`hold(0.15)` press, `hold(0.10)` retract, plus the 0.065/0.06 s dwells in the
+  training stroke) are the main time sinks. Finger-only presses have far less
+  inertia than swinging the arm, so they can use higher speed caps and shorter
+  dwells.
+- **Overlap motion:** begin the next finger/arm motion while the current finger
+  retracts, instead of the strict move→tap→retract→move serialization.
+- **Reward shaping:** add a time penalty so the planner/policy is pushed toward
+  finger presses and shorter strokes.
+
+## Risks and cautions
+
+- **Reach, not press depth, is the hard limit.** The fixed-palm mount search
+  already shows a single palm can't reach all keys. Validate reach (Stage 1)
+  before tuning anything else.
+- **Self- and case-collisions grow with active fingers.** The stock-shell run
+  already recorded a thumb/proximal shell contacting the keypad case on one
+  placement. Stage 1's clearance checks (`evaluate_tap`, idle-finger gaps) are
+  the gate for every new finger.
+- **MuJoCo-only.** All of this inherits provisional masses and contact
+  assumptions; nothing here says anything about the real hand until bench
+  validation, consistent with the rest of the project plan.
+
+## Progress
+
+### Stage 1 — done (reachability proven, press primitive validated in physics)
+
+Environment set up: pip bootstrapped into `.venv`, installed `mink 0.0.13`,
+`mujoco 3.3.2`, `trimesh 5.2.4`, `opencv-contrib-python`, `qpsolvers`, and cloned
+the pinned Pollen worktree to `../AmazingHand-enhanced-demo` at `eb78a9d`. The
+one-finger baseline reproduces (`0123456789.` passes in 27.472 s with peak
+shoulder/elbow 0.305/0.321 N·m).
+
+New module `sim/multifinger_reach.py`:
+
+- **Reachability map.** From a single fixed palm pose the two existing typing
+  fingers (middle, ring) cover five numpad keys with no arm move. A reach sweep
+  plus greedy set cover shows **all 11 keys reachable from just 3 palm poses**
+  (`1-5` / `6-9` / `0,.`), so the full numpad needs at most ~3 arm
+  repositionings instead of 11 per-key moves. Two fingers suffice; the index
+  finger is not required for coverage.
+
+      .venv/bin/python sim/multifinger_reach.py --palm-y-mm -190 -171 -152 -133
+
+- **Scripted press primitive, validated in physics.** `--validate-press` holds
+  the arm rigidly at the nominal palm pose (−36.5, −171, 40 mm, rotation matches
+  the mount) and taps each reachable key by flexing one finger. **All taps pass:**
+  exactly one key-down/key-up per key, only the correct finger's typing tip
+  contacts (middle→3,4,5; ring→1,2,3), 2–3 mm key travel, no stray contacts.
+
+      .venv/bin/python sim/multifinger_reach.py --validate-press
+
+Two implementation findings worth keeping:
+
+1. The cached finger pose grid stores **body poses**, independent of the shell,
+   so it did not need regenerating. The earlier "press does nothing" symptom had
+   two real causes: (a) the held arm sagged a few degrees under gravity
+   compensation, swinging the fingertip; fixed by hard-pinning the arm joint
+   qpos/qvel *after* each `mj_step` (pinning before the step corrupts the
+   finger's parallel-linkage equality constraints and flings the tip ~200 mm).
+   (b) idle fingers must sit at their mount-search **home** poses, not the
+   one-finger typing pose, which rests the ring finger on a key.
+2. The palm **orientation** stays `Mount.rotation()` only at the nominal (zero-
+   yaw) pose; base yaw rotates the hand, so reachability off-nominal must be
+   read from the live wrist rotation (handled in Stage 2).
+
+### Stage 2 — in progress (planner works; end-to-end typing partially passing)
+
+New module `sim/multifinger_plan.py`:
+
+- **Accurate palm-placement IK (solved).** The arm's wrist body is the forearm
+  endpoint, so `position_ik(target, (0, 0, 0), geometry)` places the palm at any
+  reachable target with **0.00 mm error**. This replaces the approximate yaw
+  solve flagged at the end of Stage 1.
+- **Coverage model with live rotation.** Base yaw is the only lateral DOF, so
+  moving the palm in x rotates the hand; reachability is recomputed from the
+  live wrist rotation at each pose. Even so, a sweep + greedy set cover confirms
+  **all 11 keys reachable from 3 palm poses**.
+- **Greedy run-cover planner.** For `0123456789.` it plans **4 palm poses**
+  (`0123` / `456` / `789` / `.`; the trailing `.` forces a return, one more than
+  the 3-pose static cover) versus 11 per-key arm moves in the one-finger
+  baseline.
+
+      .venv/bin/python sim/multifinger_plan.py --sequence 0123456789. --plan-only
+      .venv/bin/python sim/multifinger_plan.py --sequence 0123456789.
+
+- **End-to-end physics run — partially passing.** The first cluster types
+  cleanly: `0` (ring), `1 2 3` (middle), each a clean down/up with only the
+  correct typing tip in contact, with **1 arm move** and **4.819 s** of typing
+  time so far (baseline is 27.472 s for the whole string). The run then fails at
+  `4` on the second palm pose.
+
+**Open issues (next steps):**
+
+1. **Grid undershoot at off-nominal poses.** The physics-free grid predicts the
+   fingertip ~8 mm lower than it actually lands at high abduction / far-forward
+   poses, so the open-loop press stops short. Added a closed-loop extra-flex
+   that drives the finger deeper until the switch closes; this fixed `0`–`3`
+   but `4` on the second pose still fails (likely the finger reaches a flex/
+   abduction limit or an idle-finger collision before closing the switch).
+   Needs a per-pose check that each assigned tap actually closes its switch, and
+   dropping poses/assignments that cannot.
+2. **Several taps bottom out (4.0 mm travel).** The closed-loop press often
+   drives to full key travel, which is harsh. Depth control (the natural Stage 3
+   RL target: per-finger press depth) should replace the fixed extra-flex.
+3. **Per-tap re-seed is an implementation shortcut.** The planner re-seeds the
+   held pose before each tap so a prior tap's finger pose does not carry over
+   (abduction jumps can flip the parallel linkage). Real sequential typing
+   should instead return the finger to a neutral hover between taps; the timing
+   excludes the re-seed settle steps, so the reported 4.819 s reflects only arm
+   moves and taps.
+
+### Checklist
+
+- [x] Stage 1 — reachability map and feasibility proven; scripted press primitive validated in MuJoCo at the nominal palm pose
+- [~] Stage 2 — accurate palm IK done; coverage model and greedy planner done; end-to-end typing passes the first cluster (`0`–`3`, 1 arm move, 4.819 s vs 27.472 s baseline) but fails at `4` on the second pose (grid undershoot / reach limit). Next: per-pose switch-closure validation and dropping infeasible assignments.
+- [ ] Stage 3 — per-finger depth RL (replaces the fixed extra-flex), then (if needed) learned finger/arm decisions
+- [ ] Speed — higher finger-press speed caps, motion overlap, time-penalized reward
