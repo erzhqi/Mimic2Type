@@ -285,10 +285,34 @@ Stage 3.2 (learned finger/arm decision) and 3.3 (continuous joint corrections)
 stay gated: 3.2 only "if the Stage 2 heuristic underperforms," and it currently
 types the nominal string cleanly, so neither is active work.
 
+### Speed — shorter lift-off phases (done); overlap and sweep caching remain
+
+A per-phase timing breakdown of the `0123456789.` run showed the 11 finger taps
+cost ~8 s and the 3 arm moves ~2.25 s. The tap phases are the target, but they
+are not all equally safe to cut: the *approach* phases (settle-at-hover, descend,
+settle-at-depth, dwell) set how cleanly the key lands, and shortening them (or
+replacing the fixed-depth press with a fast switch-stop descent) reintroduces
+bottom-outs and switch bounce (double down/up). The *lift-off* phases do not
+touch contact precision.
+
+So only the safe cuts were taken: in `finger_tap`, retract 0.18 → 0.10 s and the
+return-to-hover settle 0.10 → 0.03 s; in `move_palm`, the ramp 0.6 → 0.5 s and
+the post-ramp hold 0.15 → 0.10 s (the next tap's `seed_held` re-settles anyway).
+Result: `0123456789.` now types in **8.31 s** (down from ~10.4 s, a ~20% cut)
+with the same 3 arm moves, still **0/11 taps bottom out** (max travel 3.17 mm)
+and every key a clean down/up. A faster switch-stop descent and a depth-vs-
+abduction rule were tried and rejected: both traded gentleness for speed
+(bottom-outs, double switch events).
+
+Still open: motion overlap (begin the next move during retract), caching/
+narrowing the ~284 s grid coverage sweep in `plan`, and replacing the per-tap
+re-seed with a neutral-hover return. The time-penalized reward item is moot
+while there is no active RL.
+
 ### Checklist
 
 - [x] Stage 1 — reachability map and feasibility proven; scripted press primitive validated in MuJoCo at the nominal palm pose
-- [x] Stage 2 — accurate palm IK, coverage model, and greedy planner done; per-pose physics switch-closure validation drops grid cells where the parallel linkage flips branch, so `0123456789.` types end-to-end (4 poses, 3 arm moves, ~10.4 s vs 27.472 s baseline), every key a clean down/up
+- [x] Stage 2 — accurate palm IK, coverage model, and greedy planner done; per-pose physics switch-closure validation drops grid cells where the parallel linkage flips branch, so `0123456789.` types end-to-end (4 poses, 3 arm moves, ~8.3 s vs 27.472 s baseline), every key a clean down/up
 - [x] Stage 3.1 — per-finger press depth solved without RL: a switch-calibrated depth (−5.0 mm) plus a gentle switch-stop fallback replaces the fixed extra-flex; 0/11 taps bottom out (2.0–3.2 mm travel). A depth sweep (`sim/probe_finger_depth.py`) showed the response is clean, so no training loop is warranted.
 - [ ] Stage 3.2/3.3 — gated: learned finger/arm decision only if the Stage 2 heuristic underperforms (it does not today); continuous joint corrections last
-- [ ] Speed — higher finger-press speed caps, motion overlap, time-penalized reward; also the ~284 s grid coverage sweep in `plan` could be cached/narrowed; replace the per-tap re-seed with a neutral-hover return between taps
+- [~] Speed — shorter lift-off phases done (`0123456789.` in 8.31 s, ~20% faster, still 0/11 bottom-out); still open: motion overlap, caching/narrowing the ~284 s grid coverage sweep in `plan`, and a neutral-hover return between taps

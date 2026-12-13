@@ -195,8 +195,13 @@ class MultiFingerArm(FixedArmHand):
             i += len(run)
         return steps
 
-    def move_palm(self, joints, seconds=0.6):
-        """Move the arm to a held pose, fingers at home, with a smooth ramp."""
+    def move_palm(self, joints, seconds=0.5):
+        """Move the arm to a held pose, fingers at home, with a smooth ramp.
+
+        The following tap's `pose_kin`/`seed_held` re-settles the pose, so the
+        post-ramp hold here only needs to be long enough to catch a collision or
+        tracking error during the move, not to fully settle.
+        """
         start = self.data.qpos[self.joints].copy()
         dt = self.model.opt.timestep
         for finger, (flex, abd) in self.homes.items():
@@ -206,7 +211,7 @@ class MultiFingerArm(FixedArmHand):
             t = i / steps
             target = start + (joints - start) * t * t * (3 - 2 * t)
             self._hold_step(target)
-        for _ in range(round(0.15 / dt)):
+        for _ in range(round(0.10 / dt)):
             self._hold_step(joints)
 
     def pose_kin(self, joints):

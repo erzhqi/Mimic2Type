@@ -160,6 +160,12 @@ class FixedArmHand(RotaryTypingArm):
         open-loop press still falls short of closing the switch -- the grid
         undershoots tip depth at off-nominal poses -- it then flexes further, up
         to `max_extra_flex`, stopping as soon as the switch closes.
+
+        The press phases (settle-at-hover, descend, settle-at-depth, dwell) keep
+        their gentle values because they set how cleanly the key lands; shorter
+        values there reintroduce bottom-outs and switch bounce. Only the retract
+        and return-to-hover settles were shortened, since lift-off needs no
+        contact precision. See the Speed section of the plan.
         """
         tap = kin.press_column(finger, column, height, depth_mm=depth_mm)
         if tap is None:
@@ -181,7 +187,7 @@ class FixedArmHand(RotaryTypingArm):
         def switch_closed():
             return -1000 * self.data.qpos[key_qpos] >= self.params.key.actuation_mm
 
-        ramp(flex_app, flex_app, 0.12)             # settle at hover
+        ramp(flex_app, flex_app, 0.12)             # settle at hover before descending
         ramp(flex_app, flex_press, 0.18)           # descend to the commanded depth
         self.set_finger(finger, flex_press, abd)
         for _ in range(round(0.10 / dt)):          # settle at depth
@@ -204,8 +210,8 @@ class FixedArmHand(RotaryTypingArm):
                     break
         for _ in range(round(0.06 / dt)):          # brief dwell pressed
             self.hold_arm(joints)
-        ramp(flex_now, flex_app, 0.18)             # retract
-        ramp(flex_app, flex_app, 0.10)             # back to hover
+        ramp(flex_now, flex_app, 0.10)             # retract (lift-off, no contact precision)
+        ramp(flex_app, flex_app, 0.03)             # back to hover
         return self.report(())
 
 
