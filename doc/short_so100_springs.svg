@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 392" role="img" aria-labelledby="title desc">
+  <title id="title">Short SO-ARM100 shoulder counterbalance concept</title>
+  <desc id="desc">Two parallel extension springs pull from a boss on the upper arm to a raised support on the yaw carriage. Both attachments turn with the base.</desc>
+  <rect width="940" height="392" rx="12" fill="#f5f8fb"/>
+  <g font-family="Arial,sans-serif" font-size="15" fill="#16354a">
+    <path d="M534 23V365" stroke="#c1cfd8"/>
+    <g font-size="19" font-weight="bold">
+      <text x="24" y="33">Side view · shoulder at 45°</text>
+      <text x="558" y="33">Top view · both springs</text>
+    </g>
+    <g stroke-linecap="round" fill="none">
+      <path d="M172 334V268H252" stroke="#33495b" stroke-width="39"/>
+      <path d="M172 308H122V181" stroke="#148579" stroke-width="14"/>
+      <path d="M252 272L465 59" stroke="#5687ae" stroke-width="42"/>
+      <path d="M252 272L465 59" stroke="#e4edf3" stroke-dasharray="5 6"/>
+      <path d="M335 134L381 180" stroke="#148579" stroke-width="19"/>
+      <path d="M122 181L335 134" stroke="#ca630e" stroke-width="7"/>
+      <path d="M122 181V272H252" stroke="#657985" stroke-dasharray="4 4"/>
+      <path d="M172 358H252" stroke="#33495b" stroke-width="3"/>
+      <path d="M746 87V296" stroke="#5687ae" stroke-width="72"/>
+      <path d="M746 260V317" stroke="#33495b" stroke-width="104"/>
+      <path d="M621 317H871M621 104H871" stroke="#148579" stroke-width="18"/>
+      <path d="M621 104V317M871 104V317" stroke="#ca630e" stroke-width="8"/>
+      <path d="M621 93V67H871V93M746 67V86" stroke="#657985"/>
+    </g>
+    <g fill="white" stroke="#213f51" stroke-width="3">
+      <circle cx="252" cy="272" r="13"/><circle cx="465" cy="59" r="11"/>
+      <circle cx="122" cy="181" r="7"/><circle cx="335" cy="134" r="7"/>
+      <circle cx="621" cy="104" r="7"/><circle cx="871" cy="104" r="7"/>
+      <circle cx="621" cy="317" r="7"/><circle cx="871" cy="317" r="7"/>
+    </g>
+    <text x="22" y="147">Rear eye</text><text x="22" y="165">on J1 upright</text>
+    <text x="230" y="96">Moving eye</text><text x="230" y="115">on arm boss</text>
+    <text x="427" y="94">J4</text><text x="279" y="280">J2 pivot</text>
+    <text x="28" y="232">35 mm up</text><text x="26" y="291">50 mm back</text>
+    <text x="272" y="335">Toward keys →</text>
+    <text x="746" y="60" text-anchor="middle">96 mm between eye centers</text>
+    <text x="746" y="154" text-anchor="middle" fill="white">Arm</text>
+    <text x="746" y="269" text-anchor="middle" fill="white">J1 carrier</text>
+    <text x="746" y="354" text-anchor="middle">Rear supports rotate with J1</text>
+    <text x="24" y="377" fill="#53697b">Schematic · orange = springs · green = integrated mounts</text>
+  </g>
+</svg>

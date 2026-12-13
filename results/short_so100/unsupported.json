@@ -1,0 +1,1116 @@
+{
+  "settings": {
+    "speed_mm_s": 60,
+    "distance_mm": 295,
+    "aim_mm": -5,
+    "press_mm": -3,
+    "lift_mm": 24,
+    "roll_deg": 0,
+    "spring": 0,
+    "timestep": 0.001,
+    "sequence": null,
+    "pairs": false,
+    "view": false
+  },
+  "joints": [
+    "pan",
+    "lift",
+    "pitch",
+    "roll"
+  ],
+  "torque_limit_nm": 0.49,
+  "trials": {
+    "0": {
+      "raised": {
+        "deg": [
+          2.233,
+          59.425,
+          -96.207,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.5408,
+          0.3185,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          2.233,
+          49.196,
+          -91.558,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.5908,
+          0.2974,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "0",
+            "down"
+          ]
+        ],
+        "peak_travel_mm": {
+          "0": 4.072
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.034,
+          "lift": 0.49,
+          "pitch": 0.318,
+          "roll": 0.043
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 7.34,
+          "pitch": 0.08,
+          "roll": 0.02
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [
+          [
+            "0",
+            "up"
+          ],
+          [
+            "0",
+            "down"
+          ],
+          [
+            "0",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "0": 4.05
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.041,
+          "lift": 0.49,
+          "pitch": 0.282,
+          "roll": 0.065
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 7.43,
+          "pitch": 0.2,
+          "roll": 0.03
+        },
+        "saturated_steps": 1449,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "1": {
+      "raised": {
+        "deg": [
+          4.092,
+          52.652,
+          -86.781,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.5978,
+          0.3274,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          4.092,
+          43.128,
+          -82.238,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6413,
+          0.31,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "1",
+            "down"
+          ],
+          [
+            "0",
+            "down"
+          ],
+          [
+            "0",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "1": 4.117,
+          "0": 2.439
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.092,
+          "lift": 0.49,
+          "pitch": 0.327,
+          "roll": 0.1
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.06,
+          "lift": 7.27,
+          "pitch": 0.23,
+          "roll": 0.06
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [
+          [
+            "1",
+            "up"
+          ],
+          [
+            "1",
+            "down"
+          ]
+        ],
+        "peak_travel_mm": {
+          "1": 4.014
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.03,
+          "lift": 0.49,
+          "pitch": 0.26,
+          "roll": 0.019
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.03,
+          "lift": 6.26,
+          "pitch": 0.23,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "2": {
+      "raised": {
+        "deg": [
+          0.059,
+          52.332,
+          -86.328,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6004,
+          0.3279,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          0.059,
+          42.837,
+          -81.787,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6436,
+          0.3106,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "2",
+            "down"
+          ],
+          [
+            "0",
+            "down"
+          ],
+          [
+            "0",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "2": 4.193,
+          "0": 2.545
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.094,
+          "lift": 0.49,
+          "pitch": 0.328,
+          "roll": 0.106
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.06,
+          "lift": 7.26,
+          "pitch": 0.23,
+          "roll": 0.06
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [
+          [
+            "2",
+            "up"
+          ],
+          [
+            "2",
+            "down"
+          ]
+        ],
+        "peak_travel_mm": {
+          "2": 4.008
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.032,
+          "lift": 0.49,
+          "pitch": 0.255,
+          "roll": 0.019
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.03,
+          "lift": 6.26,
+          "pitch": 0.24,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "3": {
+      "raised": {
+        "deg": [
+          -3.952,
+          51.527,
+          -85.184,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6069,
+          0.329,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          -3.952,
+          42.101,
+          -80.646,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6495,
+          0.3121,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "3",
+            "down"
+          ],
+          [
+            ".",
+            "down"
+          ],
+          [
+            ".",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "3": 4.132,
+          ".": 2.444
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.093,
+          "lift": 0.49,
+          "pitch": 0.329,
+          "roll": 0.107
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.06,
+          "lift": 7.24,
+          "pitch": 0.24,
+          "roll": 0.06
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [
+          [
+            "3",
+            "up"
+          ],
+          [
+            "3",
+            "down"
+          ]
+        ],
+        "peak_travel_mm": {
+          "3": 4.012
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.03,
+          "lift": 0.49,
+          "pitch": 0.249,
+          "roll": 0.018
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.04,
+          "lift": 6.26,
+          "pitch": 0.24,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "4": {
+      "raised": {
+        "deg": [
+          3.823,
+          45.564,
+          -76.587,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6535,
+          0.337,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          3.823,
+          36.56,
+          -72.019,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6911,
+          0.323,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "4",
+            "down"
+          ],
+          [
+            "1",
+            "down"
+          ],
+          [
+            "1",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "4": 4.239,
+          "1": 2.853
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.116,
+          "lift": 0.49,
+          "pitch": 0.337,
+          "roll": 0.128
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.08,
+          "lift": 7.09,
+          "pitch": 0.28,
+          "roll": 0.07
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [],
+        "peak_travel_mm": {
+          "4": 4.008
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.011,
+          "lift": 0.49,
+          "pitch": 0.221,
+          "roll": 0.015
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 6.23,
+          "pitch": 0.27,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "5": {
+      "raised": {
+        "deg": [
+          0.055,
+          45.251,
+          -76.131,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6559,
+          0.3375,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          0.055,
+          36.266,
+          -71.558,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6932,
+          0.3236,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "5",
+            "down"
+          ],
+          [
+            "2",
+            "down"
+          ],
+          [
+            "2",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "5": 4.082,
+          "2": 2.332
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.107,
+          "lift": 0.49,
+          "pitch": 0.337,
+          "roll": 0.118
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.08,
+          "lift": 7.08,
+          "pitch": 0.28,
+          "roll": 0.07
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [],
+        "peak_travel_mm": {
+          "5": 4.005
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.01,
+          "lift": 0.49,
+          "pitch": 0.221,
+          "roll": 0.015
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 6.24,
+          "pitch": 0.27,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "6": {
+      "raised": {
+        "deg": [
+          -3.694,
+          44.46,
+          -74.976,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6618,
+          0.3385,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          -3.694,
+          35.519,
+          -70.39,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.6985,
+          0.325,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "6",
+            "down"
+          ],
+          [
+            "3",
+            "down"
+          ],
+          [
+            "3",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "6": 4.167,
+          "3": 2.701
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.114,
+          "lift": 0.49,
+          "pitch": 0.339,
+          "roll": 0.129
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.08,
+          "lift": 7.07,
+          "pitch": 0.28,
+          "roll": 0.07
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [],
+        "peak_travel_mm": {
+          "6": 4.005
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.013,
+          "lift": 0.49,
+          "pitch": 0.218,
+          "roll": 0.015
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 6.25,
+          "pitch": 0.27,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "7": {
+      "raised": {
+        "deg": [
+          3.587,
+          38.006,
+          -65.438,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.7073,
+          0.3469,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          3.587,
+          29.323,
+          -60.664,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.7391,
+          0.3361,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "7",
+            "down"
+          ],
+          [
+            "4",
+            "down"
+          ],
+          [
+            "4",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "7": 4.134,
+          "4": 2.803
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.125,
+          "lift": 0.49,
+          "pitch": 0.347,
+          "roll": 0.137
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.1,
+          "lift": 6.94,
+          "pitch": 0.32,
+          "roll": 0.08
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [],
+        "peak_travel_mm": {
+          "7": 4.004
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.007,
+          "lift": 0.49,
+          "pitch": 0.201,
+          "roll": 0.019
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.01,
+          "lift": 6.12,
+          "pitch": 0.3,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "8": {
+      "raised": {
+        "deg": [
+          0.052,
+          37.687,
+          -64.961,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.7094,
+          0.3473,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          0.052,
+          29.012,
+          -60.175,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.741,
+          0.3366,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "8",
+            "down"
+          ],
+          [
+            "5",
+            "down"
+          ],
+          [
+            "5",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "8": 4.101,
+          "5": 2.747
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.122,
+          "lift": 0.49,
+          "pitch": 0.347,
+          "roll": 0.135
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.1,
+          "lift": 6.92,
+          "pitch": 0.32,
+          "roll": 0.08
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [],
+        "peak_travel_mm": {
+          "8": 4.006
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.01,
+          "lift": 0.49,
+          "pitch": 0.201,
+          "roll": 0.019
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.01,
+          "lift": 6.12,
+          "pitch": 0.3,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    "9": {
+      "raised": {
+        "deg": [
+          -3.468,
+          36.876,
+          -63.751,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.7147,
+          0.3483,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          -3.468,
+          28.22,
+          -58.929,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.7457,
+          0.338,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            "9",
+            "down"
+          ],
+          [
+            "6",
+            "down"
+          ],
+          [
+            "6",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          "9": 4.209,
+          "6": 2.846
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.128,
+          "lift": 0.49,
+          "pitch": 0.348,
+          "roll": 0.145
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.1,
+          "lift": 6.92,
+          "pitch": 0.33,
+          "roll": 0.08
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [],
+        "peak_travel_mm": {
+          "9": 4.006
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.015,
+          "lift": 0.49,
+          "pitch": 0.199,
+          "roll": 0.019
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 6.11,
+          "pitch": 0.31,
+          "roll": 0.02
+        },
+        "saturated_steps": 1600,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    },
+    ".": {
+      "raised": {
+        "deg": [
+          -4.248,
+          58.342,
+          -94.723,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.5501,
+          0.3199,
+          -0.0002
+        ]
+      },
+      "press": {
+        "deg": [
+          -4.248,
+          48.24,
+          -90.1,
+          0.0
+        ],
+        "gravity_nm": [
+          0.0,
+          0.599,
+          0.2994,
+          -0.0002
+        ]
+      },
+      "startup": {
+        "passed": false,
+        "events": [
+          [
+            ".",
+            "down"
+          ]
+        ],
+        "peak_travel_mm": {
+          ".": 4.084
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.052,
+          "lift": 0.49,
+          "pitch": 0.32,
+          "roll": 0.073
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.03,
+          "lift": 7.41,
+          "pitch": 0.15,
+          "roll": 0.04
+        },
+        "saturated_steps": 300,
+        "switches_and_contacts_ok": false
+      },
+      "typing": {
+        "passed": false,
+        "events": [
+          [
+            ".",
+            "up"
+          ],
+          [
+            ".",
+            "down"
+          ],
+          [
+            ".",
+            "up"
+          ]
+        ],
+        "peak_travel_mm": {
+          ".": 4.005
+        },
+        "obstacle_contacts": [],
+        "key_contact_geoms": [
+          "finger3_distal_collision"
+        ],
+        "peak_torque_nm": {
+          "pan": 0.016,
+          "lift": 0.49,
+          "pitch": 0.279,
+          "roll": 0.014
+        },
+        "peak_tracking_error_deg": {
+          "pan": 0.02,
+          "lift": 7.39,
+          "pitch": 0.2,
+          "roll": 0.03
+        },
+        "saturated_steps": 1494,
+        "switches_and_contacts_ok": false,
+        "time_s": 1.6
+      },
+      "passed": false
+    }
+  },
+  "passed": false
+}

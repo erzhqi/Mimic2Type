@@ -14,6 +14,8 @@ The [compact rotary arm prototype](hardware/arm_3r/README.md) includes printable
 
 The [inverted rotary arm prototype](hardware/arm_3r_inverted/README.md) puts the yaw drive below a 20 mm tabletop and mounts with two C-clamps. The largest of its four PETG prints occupies 164.76 × 164.76 mm on a 180 mm bed in the supplied orientation. The clamps grip the servo base directly.
 
+The [shortened SO-ARM100 follower](doc/short_so100.md) reuses the upper-arm servo for wrist pitch and mounts the stock hand on wrist roll. MuJoCo passed all 121 key transitions at close range and at 295 mm with [two integrated spring mounts](doc/short_so100.md#integrated-spring-mounts).
+
 The [rotary arm RL experiment](results/m6/rotary-arm/README.md) trains press depth from switch feedback in the CAD-backed MuJoCo scene.
 
 The [hardware validation plan](doc/xyz_hardware_validation.md) covers mechanical fit, safe homing, the 11-key baseline, and blind remount tests for switch-only calibration.

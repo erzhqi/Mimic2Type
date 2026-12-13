@@ -1,16 +1,15 @@
 """Test a three-hinge arm with a rigid Amazing Hand wrist in MuJoCo."""
 
 import argparse
-from dataclasses import dataclass
-from functools import lru_cache
 import itertools
 import json
 import time
-
-import mujoco
-import numpy as np
+from dataclasses import dataclass
+from functools import lru_cache
 
 import hand_model as hm
+import mujoco
+import numpy as np
 from arm_yz import LIFT, TypingArm, run_with_viewer
 from probe_keypad_stage import KEYS
 from probe_typing_shell import KeyEvents
@@ -146,9 +145,7 @@ def add_arm_cad(spec, inverted):
                 geom.conaffinity |= 8
 
 
-def build_scene(layout, params, torque, spring_rates, geometry, cad=False, stock_shell=False):
-    mount = hm.Mount(**layout["mount"])
-    hand = hm.build_spec(params, mount, numpad=False, typing_shell=not stock_shell)
+def hand_reference(layout, params, hand, stock_shell):
     # Use the known linkage branch from the XYZ arm's raised, collision-free motion.
     reference = TypingArm(layout, params.timestep_s, cad_visuals=False)
     reference.reset()
@@ -164,6 +161,14 @@ def build_scene(layout, params, torque, spring_rates, geometry, cad=False, stock
     contact = world[np.argmin(world[:, 2])]
     contact_body = (contact - sample.body(WRIST).xpos) @ sample.body(WRIST).xmat.reshape(3, 3)
 
+    seeded = {j.name: sample.joint(j.name).qpos.copy() for j in hand.joints}
+    return seeded, sample.ctrl[reference.motor_ids].copy(), contact_body
+
+
+def build_scene(layout, params, torque, spring_rates, geometry, cad=False, stock_shell=False):
+    mount = hm.Mount(**layout["mount"])
+    hand = hm.build_spec(params, mount, numpad=False, typing_shell=not stock_shell)
+    seeded, controls, contact_body = hand_reference(layout, params, hand, stock_shell)
     # A fixed wedge sets nominal wrist pitch. It does not move relative to the forearm.
     relative = mount.position() - geometry.base
     shoulder, elbow = pitch_joints(relative[1], relative[2], *geometry.links)
@@ -220,8 +225,7 @@ def build_scene(layout, params, torque, spring_rates, geometry, cad=False, stock
     if cad:
         add_arm_cad(spec, geometry == GEOMETRIES["inverted"])
     model = spec.compile()
-    seeded = {j.name: sample.joint(j.name).qpos.copy() for j in hand.joints}
-    return model, seeded, sample.ctrl[reference.motor_ids].copy(), wrist_rotation @ contact_body
+    return model, seeded, controls, wrist_rotation @ contact_body
 
 
 class RotaryTypingArm:
@@ -232,15 +236,26 @@ class RotaryTypingArm:
         inverted = geometry == GEOMETRIES["inverted"]
         self.params = hm.SimParams(timestep_s=timestep)
         self.geometry = geometry
-        self.spring_rates = np.array(geometry.spring_rates) if counterbalance else np.zeros(3)
+        self.spring_rates = np.array(geometry.spring_rates) if counterbalance else np.zeros(len(self.joint_names))
         self.model, self.seeded, self.finger_ctrl, self.tip_reference = build_scene(
             layout, self.params, torque, self.spring_rates, geometry, cad or inverted, stock_shell)
+        self.setup(torque, inverted)
+
+    speed = TCP_SPEED
+    press_z = DEPTH
+    joint_names = JOINTS
+    spring_refs = SPRING_REFS
+
+    def ik(self, position):
+        return position_ik(position, self.tip_reference, self.geometry)
+
+    def setup(self, torque, inverted=False):
         self.data = mujoco.MjData(self.model)
         self.viewer = None
         self.events = KeyEvents(self.model, self.params)
-        self.motor_ids = [self.model.actuator(name).id for name in JOINTS]
-        self.joints = [self.model.joint(name).qposadr[0] for name in JOINTS]
-        self.dofs = [self.model.joint(name).dofadr[0] for name in JOINTS]
+        self.motor_ids = [self.model.actuator(name).id for name in self.joint_names]
+        self.joints = [self.model.joint(name).qposadr[0] for name in self.joint_names]
+        self.dofs = [self.model.joint(name).dofadr[0] for name in self.joint_names]
         self.finger_ids = [self.model.actuator(name).id for name in hm.MOTORS]
         obstacle_names = ("desk", "numpad_case")
         if inverted:
@@ -249,14 +264,17 @@ class RotaryTypingArm:
         self.key_caps = {self.model.geom(f"keycap_{key}").id for key in hm.geo.LAYOUT}
         self.collision_names = set()
         self.key_contact_geoms = set()
-        self.peak_torque = np.zeros(3)
-        self.peak_angle = np.zeros(3)
+        self.peak_torque = np.zeros(len(self.joint_names))
+        self.peak_angle = np.zeros(len(self.joint_names))
         self.limit = torque
         self.saturated_steps = 0
 
+    def spring_torque(self):
+        return self.spring_rates * (self.spring_refs - self.data.qpos[self.joints])
+
     def advance(self, angles):
         # The bias term offsets modeled gravity via the same capped motors.
-        spring = self.spring_rates * (SPRING_REFS - self.data.qpos[self.joints])
+        spring = self.spring_torque()
         self.data.ctrl[self.motor_ids] = angles + (self.data.qfrc_bias[self.dofs] - spring) / KP
         mujoco.mj_step(self.model, self.data)
         if not np.isfinite(self.data.qpos).all():
@@ -281,7 +299,7 @@ class RotaryTypingArm:
         hm.zero_state(self.model, self.data)
         self.events = KeyEvents(self.model, self.params)
         self.position = position
-        angles = position_ik(self.position, self.tip_reference, self.geometry)
+        angles = self.ik(self.position)
         self.data.qpos[self.joints] = angles
         for name, value in self.seeded.items():
             self.data.joint(name).qpos[:] = value
@@ -298,7 +316,7 @@ class RotaryTypingArm:
         return np.r_[np.array(hm.geo.key_center(key)) / 1000, TRANSIT_Z]
 
     def hold(self, seconds):
-        angles = position_ik(self.position, self.tip_reference, self.geometry)
+        angles = self.ik(self.position)
         for _ in range(round(seconds / self.model.opt.timestep)):
             self.advance(angles)
 
@@ -307,16 +325,15 @@ class RotaryTypingArm:
         dt = self.model.opt.timestep
         # Validate the complete path before moving and cap the peak joint speed.
         points = np.linspace(0, 1, 17)
-        waypoints = np.stack([position_ik(start + distance * t * t * (3 - 2 * t),
-                                         self.tip_reference, self.geometry)
+        waypoints = np.stack([self.ik(start + distance * t * t * (3 - 2 * t))
                               for t in points])
-        duration = max(1.5 * np.linalg.norm(distance) / TCP_SPEED,
+        duration = max(1.5 * np.linalg.norm(distance) / self.speed,
                        16 * np.abs(np.diff(waypoints, axis=0)).max() / MAX_JOINT_SPEED)
         steps = int(np.ceil(duration / dt))
         for i in range(1, steps + 1):
             t = i / steps
             target = start + distance * t * t * (3 - 2 * t)
-            yield position_ik(target, self.tip_reference, self.geometry)
+            yield self.ik(target)
 
     def move(self, position):
         for angles in self.transition(self.position, position):
@@ -328,8 +345,8 @@ class RotaryTypingArm:
         result["obstacle_contacts"] = sorted(self.collision_names)
         result["key_contact_geoms"] = sorted(self.key_contact_geoms)
         result["passed"] &= not self.collision_names
-        result["peak_torque_nm"] = dict(zip(JOINTS, self.peak_torque.round(3).tolist()))
-        result["peak_tracking_error_deg"] = dict(zip(JOINTS, np.rad2deg(self.peak_angle).round(2).tolist()))
+        result["peak_torque_nm"] = dict(zip(self.joint_names, self.peak_torque.round(3).tolist()))
+        result["peak_tracking_error_deg"] = dict(zip(self.joint_names, np.rad2deg(self.peak_angle).round(2).tolist()))
         result["saturated_steps"] = self.saturated_steps
         self.collision_names.clear()
         self.key_contact_geoms.clear()
@@ -344,7 +361,7 @@ class RotaryTypingArm:
             first_edge = len(self.events.events)
             raised = self.raised(key)
             self.move(raised)
-            self.move(np.r_[raised[:2], DEPTH])
+            self.move(np.r_[raised[:2], self.press_z])
             self.hold(0.15)
             self.move(raised)
             self.hold(0.10)
