@@ -203,7 +203,7 @@ Two implementation findings worth keeping:
    yaw) pose; base yaw rotates the hand, so reachability off-nominal must be
    read from the live wrist rotation (handled in Stage 2).
 
-### Stage 2 — in progress (planner works; end-to-end typing partially passing)
+### Stage 2 — done (end-to-end typing passes with per-pose switch-closure validation)
 
 New module `sim/multifinger_plan.py`:
 
@@ -215,43 +215,47 @@ New module `sim/multifinger_plan.py`:
   moving the palm in x rotates the hand; reachability is recomputed from the
   live wrist rotation at each pose. Even so, a sweep + greedy set cover confirms
   **all 11 keys reachable from 3 palm poses**.
-- **Greedy run-cover planner.** For `0123456789.` it plans **4 palm poses**
-  (`0123` / `456` / `789` / `.`; the trailing `.` forces a return, one more than
-  the 3-pose static cover) versus 11 per-key arm moves in the one-finger
-  baseline.
+- **Greedy run-cover planner with physics switch-closure validation.** For each
+  candidate palm pose `coverage_at` now returns *every* reachable (finger,
+  column) per key, ranked by top margin. Before committing a pose the planner
+  physics-validates each tap (`validate_cover`): it seeds the held pose, runs the
+  scripted press, and accepts the tap only if it closes exactly that key's switch
+  with only the correct typing tip in contact and no stray contacts
+  (`tap_passes`). Keys whose best-margin finger fails fall back to the next
+  finger; poses are truncated at the first key they cannot type, so the planner
+  re-routes the remainder. Validation results are cached per (pose, key).
 
       .venv/bin/python sim/multifinger_plan.py --sequence 0123456789. --plan-only
       .venv/bin/python sim/multifinger_plan.py --sequence 0123456789.
 
-- **End-to-end physics run — partially passing.** The first cluster types
-  cleanly: `0` (ring), `1 2 3` (middle), each a clean down/up with only the
-  correct typing tip in contact, with **1 arm move** and **4.819 s** of typing
-  time so far (baseline is 27.472 s for the whole string). The run then fails at
-  `4` on the second palm pose.
+- **End-to-end physics run — passing.** `0123456789.` types cleanly in **4 palm
+  poses / 3 arm moves** and **10.585 s** (one-finger baseline: 11 moves,
+  27.472 s), every key a clean down/up with only the correct typing tip in
+  contact.
 
-**Open issues (next steps):**
+      Plan: (-35,-190) '0123' [rmmm] | (-45,-160) '456' [rrr]
+            | (-45,-145) '789' [rrr] | (-45,-190) '.'  [r]
 
-1. **Grid undershoot at off-nominal poses.** The physics-free grid predicts the
-   fingertip ~8 mm lower than it actually lands at high abduction / far-forward
-   poses, so the open-loop press stops short. Added a closed-loop extra-flex
-   that drives the finger deeper until the switch closes; this fixed `0`–`3`
-   but `4` on the second pose still fails (likely the finger reaches a flex/
-   abduction limit or an idle-finger collision before closing the switch).
-   Needs a per-pose check that each assigned tap actually closes its switch, and
-   dropping poses/assignments that cannot.
-2. **Several taps bottom out (4.0 mm travel).** The closed-loop press often
-   drives to full key travel, which is harsh. Depth control (the natural Stage 3
-   RL target: per-finger press depth) should replace the fixed extra-flex.
-3. **Per-tap re-seed is an implementation shortcut.** The planner re-seeds the
-   held pose before each tap so a prior tap's finger pose does not carry over
-   (abduction jumps can flip the parallel linkage). Real sequential typing
-   should instead return the finger to a neutral hover between taps; the timing
-   excludes the re-seed settle steps, so the reported 4.819 s reflects only arm
-   moves and taps.
+**Root cause of the earlier `4`-on-second-pose failure (fixed).** It was *not*
+grid undershoot. The grid predicted the middle-finger contact for `4` at a very
+high abduction column (abd ≈ −0.88); at that pose the live four-bar parallel
+linkage settles on the **other branch** than the continuous grid walk recorded.
+Motor 2 then fails to track its command (≈0.1 rad error) and the typing tip lands
+~90 mm from the grid prediction, far above and beside the keycap, so the switch
+never closes and the extra-flex loop only curls the finger further away. The grid
+`valid` flag does not catch this because it is set from the grid walk, which was
+on the good branch. The physics switch-closure validation rejects such cells and
+the planner routes `456` to the ring finger instead (`rrr`), which tracks cleanly.
+
+**Residual (deferred to Stage 3):** several taps still bottom out at ~4 mm full
+key travel. That harshness is the natural per-finger press-depth RL target and is
+out of scope for Stage 2. The per-tap re-seed shortcut (held pose re-settled
+before each tap; its settle steps excluded from the reported time) also remains;
+sequential typing should instead return the finger to a neutral hover.
 
 ### Checklist
 
 - [x] Stage 1 — reachability map and feasibility proven; scripted press primitive validated in MuJoCo at the nominal palm pose
-- [~] Stage 2 — accurate palm IK done; coverage model and greedy planner done; end-to-end typing passes the first cluster (`0`–`3`, 1 arm move, 4.819 s vs 27.472 s baseline) but fails at `4` on the second pose (grid undershoot / reach limit). Next: per-pose switch-closure validation and dropping infeasible assignments.
-- [ ] Stage 3 — per-finger depth RL (replaces the fixed extra-flex), then (if needed) learned finger/arm decisions
-- [ ] Speed — higher finger-press speed caps, motion overlap, time-penalized reward
+- [x] Stage 2 — accurate palm IK, coverage model, and greedy planner done; per-pose physics switch-closure validation drops grid cells where the parallel linkage flips branch, so `0123456789.` types end-to-end (4 poses, 3 arm moves, 10.585 s vs 27.472 s baseline), every key a clean down/up
+- [ ] Stage 3 — per-finger depth RL (replaces the fixed extra-flex and the ~4 mm bottom-out), then (if needed) learned finger/arm decisions
+- [ ] Speed — higher finger-press speed caps, motion overlap, time-penalized reward; also the ~284 s grid coverage sweep in `plan` could be cached/narrowed

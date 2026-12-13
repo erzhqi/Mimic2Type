@@ -56,10 +56,13 @@ class MultiFingerArm(FixedArmHand):
             return None
 
     def coverage_at(self, joints):
-        """{key: (finger, column, margin)} reachable at this held arm pose.
+        """{key: [(finger, column, margin), ...]} reachable at this held arm pose.
 
         Reads the live wrist rotation/translation, so yaw-induced hand rotation
-        is accounted for.
+        is accounted for. Each key maps to every (finger, column) that the grid
+        predicts can reach it, ranked by top margin (best first), so the planner
+        can fall back to another finger when the best candidate fails the
+        physics switch-closure check below.
         """
         self.data.qpos[:] = 0
         self.data.qpos[self.joints] = joints
@@ -68,15 +71,75 @@ class MultiFingerArm(FixedArmHand):
         palm = self.data.xpos[self.model.body(WRIST).id].copy()
         kin = kn.HandKinematics(self.grid, self.hulls, rotation)
         reach = reach_map(kin, self.params, palm, margin_mm=1.0)
-        cover = {}
+        candidates = {}
         for finger in TYPING_FINGERS:
             for key, (margin, column) in reach[finger].items():
-                if key in NUMPAD and (key not in cover or margin > cover[key][2]):
-                    cover[key] = (finger, column, margin)
-        return cover, kin, palm
+                if key in NUMPAD:
+                    candidates.setdefault(key, []).append((finger, column, margin))
+        for key in candidates:
+            candidates[key].sort(key=lambda c: -c[2])
+        return candidates, kin, palm
 
-    def plan(self, sequence, candidates):
-        """Greedy run-cover: list of (palm_mm, joints, cover, keys-to-type)."""
+    def tap_passes(self, result, finger, key):
+        """A tap is accepted only if it cleanly closes exactly this key's switch.
+
+        Checks the physics, not the grid: one key-down/key-up for `key`, only the
+        correct finger's typing tip in contact, and no obstacle or stray-key
+        contacts. This rejects grid cells where the live parallel linkage settles
+        on a different branch than the grid walk recorded (the finger then misses
+        the keycap entirely, so the switch never closes).
+        """
+        tip = f"finger{finger + 1}_typing_tip"
+        return (result.get("events") == [[key, "down"], [key, "up"]]
+                and not result.get("obstacle_contacts")
+                and set(result.get("key_contact_geoms", [])) <= {tip})
+
+    def validate_cover(self, joints, candidates, keys, cache=None, pose_key=None, prefix=False):
+        """Physics-validate taps for `keys` at a held pose; return {key: (finger, column)}.
+
+        For each key, tries its grid candidates best-margin first and keeps the
+        first one whose tap actually closes the switch. Keys with no passing
+        candidate are dropped, so the planner never commits to a tap the hand
+        cannot perform. `cache[(pose_key, key)]` memoizes the per-key result
+        (a (finger, column) tuple or None) so a key is probed at a pose once.
+        With `prefix=True`, stops at the first key that fails (the planner only
+        uses the leading contiguous prefix), avoiding wasted taps past the break.
+        """
+        validated = {}
+        kin = palm = None
+        for key in keys:
+            ck = (pose_key, key)
+            if cache is not None and ck in cache:
+                found = cache[ck]
+            else:
+                if kin is None:
+                    kin, palm = self.pose_kin(joints)
+                found = None
+                for finger, column, _margin in candidates.get(key, ()):
+                    self.seed_held(joints, self.homes)
+                    result = self.finger_tap(finger, key, column, kin, joints, palm[2])
+                    if self.tap_passes(result, finger, key):
+                        found = (finger, column)
+                        break
+                if cache is not None:
+                    cache[ck] = found
+            if found is not None:
+                validated[key] = found
+            elif prefix:
+                break
+        return validated
+
+    def plan(self, sequence, candidates, validate=True):
+        """Greedy run-cover with physics validation of each chosen pose.
+
+        Builds covers from the grid, then greedily picks the pose covering the
+        longest upcoming run. Before committing a pose, it physics-validates the
+        taps for that run and keeps only the keys that actually close their
+        switch; the run is truncated at the first key the pose cannot type, so
+        the planner re-selects (another pose, or the same key on another finger)
+        for the remainder. Returns [(palm_mm, joints, cover, keys-to-type)] where
+        cover is {key: (finger, column)}.
+        """
         covers = []
         for palm_mm in candidates:
             joints = self.pose_for(palm_mm)
@@ -85,20 +148,51 @@ class MultiFingerArm(FixedArmHand):
             cover, _kin, _palm = self.coverage_at(joints)
             covers.append((palm_mm, joints, cover))
         steps = []
+        validation_cache = {}
         i = 0
         while i < len(sequence):
-            best, best_len = None, 0
+            ranked = []
             for palm_mm, joints, cover in covers:
                 n = 0
                 while i + n < len(sequence) and sequence[i + n] in cover:
                     n += 1
-                if n > best_len:
-                    best_len, best = n, (palm_mm, joints, cover)
-            if best_len == 0:
+                if n > 0:
+                    ranked.append((n, palm_mm, joints, cover))
+            ranked.sort(key=lambda r: -r[0])
+            if not ranked:
                 raise ValueError(f"key {sequence[i]!r} unreachable from any candidate palm pose")
-            palm_mm, joints, cover = best
-            steps.append((palm_mm, joints, cover, sequence[i:i + best_len]))
-            i += best_len
+            committed = None
+            if not validate:
+                predicted_len, palm_mm, joints, cover = ranked[0]
+                run = sequence[i:i + predicted_len]
+                committed = (palm_mm, joints,
+                             {k: (cover[k][0][0], cover[k][0][1]) for k in run}, run)
+            else:
+                # Validate poses best-predicted first; commit to the one with the
+                # longest validated prefix, stopping early once a pose's validated
+                # prefix is at least as long as every remaining pose could predict.
+                best = None  # (good_len, palm_mm, joints, taps, run_prefix)
+                for predicted_len, palm_mm, joints, cover in ranked:
+                    if best is not None and predicted_len <= best[0]:
+                        break  # no remaining pose can beat the current best prefix
+                    run = sequence[i:i + predicted_len]
+                    validated = self.validate_cover(joints, cover, run, cache=validation_cache,
+                                                    pose_key=tuple(palm_mm), prefix=True)
+                    good = 0
+                    while good < len(run) and run[good] in validated:
+                        good += 1
+                    if good > 0 and (best is None or good > best[0]):
+                        taps = {run[j]: validated[run[j]] for j in range(good)}
+                        best = (good, palm_mm, joints, taps, run[:good])
+                if best is not None:
+                    _good, palm_mm, joints, taps, run = best
+                    committed = (palm_mm, joints, taps, run)
+            if committed is None:
+                raise ValueError(f"key {sequence[i]!r} fails the switch-closure check at every "
+                                 f"candidate palm pose (grid branch mismatch); no feasible tap")
+            palm_mm, joints, taps, run = committed
+            steps.append((palm_mm, joints, taps, run))
+            i += len(run)
         return steps
 
     def move_palm(self, joints, seconds=0.6):
@@ -140,7 +234,7 @@ class MultiFingerArm(FixedArmHand):
                 moves += 1
             kin, palm = self.pose_kin(joints)
             for key in chunk:
-                finger, column, _margin = cover[key]
+                finger, column = cover[key]
                 # Re-settle the held pose before each tap so a prior tap's
                 # finger pose does not carry over (abduction jumps can flip
                 # the parallel linkage).
@@ -149,10 +243,7 @@ class MultiFingerArm(FixedArmHand):
                 result = self.finger_tap(finger, key, column, kin, joints, palm[2])
                 action_steps += self.step_count - before
                 tapped = result.get("events", [])
-                tip = f"finger{finger + 1}_typing_tip"
-                ok = (tapped == [[key, "down"], [key, "up"]]
-                      and not result.get("obstacle_contacts")
-                      and set(result.get("key_contact_geoms", [])) <= {tip})
+                ok = self.tap_passes(result, finger, key)
                 per_key.append({"key": key, "finger": hm.FINGER_NAMES[finger],
                                 "events": tapped, "ok": ok,
                                 "travel": result.get("peak_travel_mm"),
@@ -176,6 +267,8 @@ def main():
     parser.add_argument("--geometry", default="compact", choices=["compact"])
     parser.add_argument("--timestep", type=float, default=0.001)
     parser.add_argument("--plan-only", action="store_true", help="Print the plan, do not simulate")
+    parser.add_argument("--no-validate", action="store_true",
+                        help="Skip per-pose physics switch-closure validation (grid-only plan)")
     args = parser.parse_args()
     if not args.sequence or set(args.sequence) - set(KEYS):
         parser.error("sequence must be nonempty digits and periods")
@@ -186,10 +279,11 @@ def main():
     geometry = GEOMETRIES[args.geometry]
     arm = MultiFingerArm(layout, args.timestep, geometry, homes)
 
-    steps = arm.plan(args.sequence, list(candidate_poses()))
+    steps = arm.plan(args.sequence, list(candidate_poses()), validate=not args.no_validate)
     print(f"Plan for {args.sequence!r}: {len(steps)} palm pose(s)")
-    for palm_mm, joints, _cover, chunk in steps:
-        print(f"  palm {tuple(palm_mm)} mm (yaw {np.rad2deg(joints[0]):+.1f} deg) -> '{chunk}'")
+    for palm_mm, joints, cover, chunk in steps:
+        fingers = "".join(hm.FINGER_NAMES[cover[k][0]][0] for k in chunk)  # per-key finger initial
+        print(f"  palm {tuple(palm_mm)} mm (yaw {np.rad2deg(joints[0]):+.1f} deg) -> '{chunk}' [{fingers}]")
     if args.plan_only:
         return 0
 
