@@ -316,3 +316,75 @@ while there is no active RL.
 - [x] Stage 3.1 — per-finger press depth solved without RL: a switch-calibrated depth (−5.0 mm) plus a gentle switch-stop fallback replaces the fixed extra-flex; 0/11 taps bottom out (2.0–3.2 mm travel). A depth sweep (`sim/probe_finger_depth.py`) showed the response is clean, so no training loop is warranted.
 - [ ] Stage 3.2/3.3 — gated: learned finger/arm decision only if the Stage 2 heuristic underperforms (it does not today); continuous joint corrections last
 - [~] Speed — shorter lift-off phases done (`0123456789.` in 8.31 s, ~20% faster, still 0/11 bottom-out); still open: motion overlap, caching/narrowing the ~284 s grid coverage sweep in `plan`, and a neutral-hover return between taps
+
+## All-fingers on the SO-ARM100 short arm (stock shells)
+
+Target: type the numpad with all four Pollen *stock* finger shells on the
+shortened SO-ARM100 arm (spring-assisted), re-centering the palm with the arm
+only when needed, as on the compact arm.
+
+### Reach gate (Stage 1 equivalent) — CONCERN as-is, drives a geometry change
+
+`sim/so100_stock_reach.py` runs the kinematic reach gate the plan insists on
+("reach, not press depth, is the hard limit") before any planner or RL. It holds
+the SO-ARM100 at a grid of hover palm poses, reads the live wrist pose/rotation,
+and computes per-finger reach of the 11 numpad keys from the shared finger pose
+grid with the **stock-shell** contact hulls (the grid stores body poses, so no
+regeneration is needed; only the hulls change).
+
+Result: with the stock shells the four fingers reach at most **5 of 11 keys**
+(`0 . 1 2 3`, the near rows; best 4 from one pose) and **never `4`–`9`**. Cause
+is geometric, not a bug:
+
+- The SO-ARM100 wrist interface sits **~135 mm above the keytops**; the stock
+  fingers hang ~130 mm, so at the natural hover they fall ~13 mm short.
+- Fingers only reach in a narrow wrist-height band (~110–117 mm), and lowering
+  the wrist also pitches the hand (the 4-DOF IK couples height and tilt),
+  swinging the contact curve off the far keys.
+- Stock shells are blunter than the narrow typing shells, so their contact curve
+  crosses fewer keycaps.
+
+By contrast the compact arm hovers ~40 mm above the keys with narrow typing
+shells and reaches ~5 keys/pose, all 11 across 3 poses. So all-fingers on the
+SO-ARM100 is **not viable with the current geometry**.
+
+### Decision: change the geometry (option 2)
+
+Lower the effective wrist-to-keytop height toward the compact arm's ~40 mm so
+the stock fingers can flex onto the keys without the arm pressing per key. The
+primary lever is the **wrist adapter / hand mount height** (and its pitch), not
+the numpad: widening the numpad pitch would make reach harder, so leave
+`PITCH_MM = 19.05` unless a specific key-spacing reference says otherwise. Re-run
+the reach gate after each geometry change; only proceed to the planner and depth
+controller once the gate clears (enough keys per pose to beat the one-finger
+baseline).
+
+The single-finger SO-ARM100 RL depth controller (`sim/train_short_so100_policy.py`,
+results in `results/short_so100_rl/`) remains the working fallback for this arm;
+it does not depend on the reach gate.
+
+### Geometry adaptation — in progress (adapter recovers reach)
+
+`sim/so100_multifinger.py` adds a `MultiFingerShortArm(ShortArm)` that mounts the
+stock hand through a two-knob adapter — a bracket **drop** (extension along the
+forearm) and a fixed **pitch** rotation — leaving the one-finger `ShortArm` probe
+untouched. The aim is to reproduce the compact arm's measured working palm pose
+(≈40 mm above the keytops, near-vertical) on the SO-ARM100.
+
+Checks so far (reach gate, margin 0.5 mm):
+
+- Numpad key pitch confirmed against the CAD (`Num Pad Top.STL`): a 5×4 grid of
+  16 mm cutouts at exactly 19.0 mm pitch, within 0.05 mm of the sim's assumed
+  19.05 mm. No numpad spacing change is warranted.
+- Flat mount (no adapter): 0/11 reachable — reproduces the gate failure.
+- Stock hulls placed at the compact arm's exact working palm pose: **5 keys per
+  pose, all 11 reachable** across an xy sweep — proves the pose is the fix.
+- Adapter search (drop × pitch) already finds strong candidates, e.g.
+  **drop ≈ 20 mm, pitch ≈ −55°: 6 keys per pose, 9/11 reachable** (better
+  per-pose than the compact arm). A finer search for the drop/pitch that reaches
+  all 11 was paused mid-run; the per-candidate scene sweep is slow and needs
+  speeding up or narrowing before the final adapter parameters are locked.
+
+Next: finish the adapter search and lock the drop/pitch; then port the planner
+(palm-placement IK + per-pose switch-closure validation) and the calibrated-depth
+press to this scene; then decide RL-vs-rule for per-finger depth by measurement.
