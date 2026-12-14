@@ -34,13 +34,35 @@ MOTOR_JOINTS = [f"finger{f}_motor{m}" for f in range(1, 5) for m in (1, 2)]
 FINGER_INDICES = {f"r_finger{f}": [2 * f - 2, 2 * f - 1] for f in range(1, 5)}
 
 
-def git_revision(path):
+def _git_head(path):
+    """Resolve HEAD in `path`. Returns (revision, error); exactly one is non-None.
+
+    `error` distinguishes a missing or non-repo directory from git refusing to
+    read an existing one (dubious ownership, a stale GIT_DIR, a half-created
+    clone). The old code swallowed git's stderr and collapsed every failure to
+    None, so `check_worktree` could only ever say "not found".
+    """
     try:
-        return subprocess.check_output(
-            ["git", "-C", str(path), "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL,
-        ).strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return None
+        result = subprocess.run(
+            ["git", "-C", str(path), "rev-parse", "HEAD"],
+            capture_output=True, text=True,
+        )
+    except FileNotFoundError:
+        return None, "git executable not found on PATH"
+    if result.returncode == 0:
+        return result.stdout.strip(), None
+    stderr = result.stderr.strip()
+    if not Path(path).exists():
+        return None, f"directory does not exist: {path}"
+    if not (Path(path) / ".git").exists():
+        return None, f"directory is not a git repository (no .git): {path}"
+    return None, stderr or f"git rev-parse HEAD failed in {path} (exit {result.returncode})"
+
+
+def git_revision(path):
+    """HEAD revision string of `path`, or None if it cannot be read."""
+    revision, _error = _git_head(path)
+    return revision
 
 
 def git_dirty(path):
@@ -55,10 +77,14 @@ def git_dirty(path):
 
 
 def check_worktree(worktree):
-    """Return an error message if the Pollen worktree is missing or not pinned."""
-    revision = git_revision(worktree)
+    """Return an error message if the Pollen worktree is missing or not pinned.
+
+    The message names the real cause (missing directory, not a repo, or a git
+    error such as dubious ownership) instead of a blanket "not found".
+    """
+    revision, error = _git_head(worktree)
     if revision is None:
-        return f"Pollen worktree not found at {worktree}"
+        return f"Pollen worktree unavailable at {worktree}: {error}"
     if revision != POLLEN_REVISION:
         return f"Expected Pollen revision {POLLEN_REVISION}, found {revision}"
     return None
