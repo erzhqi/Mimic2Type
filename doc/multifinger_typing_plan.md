@@ -1,6 +1,88 @@
 # Multi-finger typing with arm-assisted repositioning
 
-## Motivation
+## Design review and current priorities
+
+**Keep the shortened SO-ARM100 and stock hand as the baseline. Mechanical
+redesign remains an open decision.** The current evidence supports combining
+finger strokes with arm repositioning. It does not establish that the hand
+needs a different wrist mount or finger linkage. The roadmap below supersedes
+the original stage status and adapter decision recorded later in this document.
+
+Commit `b518b4b` introduced the [short arm and spring mounts](short_so100.md).
+The multifinger plan began in `b44c096`. This review covers changes through
+`4acc9b6`.
+
+### What the evidence supports
+
+- **Stock reach remains open.** The original sweep passed palm-like coordinates
+  to fingertip IK. A limited check on the unchanged mount found candidate
+  strokes across all 11 keys. Some candidates interfere with adjacent keys.
+  See the [SO-ARM100 reach review](#stock-reach-review) for details.
+- **Compact-arm Stage 2 is partially complete.** The planner and individual
+  taps work under fixture conditions. [The arm controller](../sim/multifinger_reach.py#L112-L154)
+  overwrites joint positions and velocities after each physics step, including
+  during arm moves. [Sequence execution](../sim/multifinger_plan.py#L228-L270)
+  resets the scene before every tap, clears contact and event history, and
+  excludes settling from the clock. The 8.31 s figure measures selected actions.
+  It cannot establish a speedup over the continuous 27.472 s compact-arm run
+  or demonstrate that the actuators can hold the commanded poses.
+- **Count three levels of coverage separately.** [The reach map](../sim/multifinger_reach.py#L46-L64)
+  screens for top margin and proximal clearance. Use `evaluate_tap` with idle
+  fingers for neighboring key, desk and finger clearances. Then verify switch
+  events, case and self-contact, linkage tracking and actuator limits through
+  the entire transition in physics. Report keys per pose and across poses at
+  each level. A union over poses says little about the cost of typing in order.
+- **Keep the calibrated stroke as the control baseline.** The nominal depth
+  sweep supports a simple rule on the compact arm. Recheck it for each hand
+  geometry and under placement errors before deciding whether RL adds value.
+
+### Mechanical design alternatives
+
+Decide how to weigh human-like hand use against typing speed and reliability.
+Report which fingers contribute clean taps and what each adds to coverage or
+speed. Treat four-finger participation as a separate demonstration goal unless
+it improves the typing task. In particular, count thumb presses explicitly.
+
+| Alternative | Evidence that would justify it | Relative complexity |
+| --- | --- | --- |
+| Stock fingers and direct mount | Reference for every comparison | Very low |
+| Replacement narrow fingertips | Broad contact patches clip adjacent keys despite accurate tracking | Low |
+| Asymmetric finger extensions | Individual fingers consistently fall short or need different offsets | Low–medium |
+| Wrist adapter | A shared palm angle or height limits several fingers across the workspace | Medium |
+| Redesigned finger linkage | Required strokes repeatedly change linkage branch or sweep sideways across keys | High |
+| Dedicated typing finger rig | Independent vertical strokes are essential and preserving the existing hand is secondary | High |
+
+**Replacement narrow fingertips must still resemble ordinary human fingertips.**
+Preserve a rounded pad, a gently tapered contour and a smooth transition into
+the distal finger. Narrow the contact area within that silhouette. A protruding
+peg or stylus fails the appearance requirement even if it types accurately.
+Compare front and side views with a human fingertip before accepting a design.
+The [existing typing shell](../hardware/typing_finger/README.md) provides
+clearance data for comparison. Its appearance has yet to be assessed.
+
+### Revised roadmap and acceptance criteria
+
+| Stage | Objective | Evidence required to advance |
+| --- | --- | --- |
+| 0 | Establish comparable baselines | Run one continuous simulation per trial with actuator control, no joint pinning or state resets after initialization. Use the same start, finish and timing rules for both controllers on each arm. |
+| 1 | Characterize the stock hand | Report geometric, clearance-screened and dynamically validated coverage. Classify failures by reach, interference, tracking, linkage branch or transition. |
+| 2 | Decide whether to change hardware | Compare alternatives against the same stock baseline. Retain stock geometry if it meets the goals. Document the failure each proposed change resolves and any loss of clearance or torque margin. |
+| 3 | Validate continuous typing | Pass all 11 singles and all 121 ordered pairs including repeats in a continuous sequence. Record startup separately and check every move, press and release against the pass criteria below. |
+| 4 | Optimize assignment and motion | Beat the same-arm single-finger baseline on representative strings. Report total simulated time, arm moves, finger use, peak torque, saturated steps, bottom-outs and errors. Report planning time separately. |
+| 5 | Assess learning only if needed | Require a measurable gain over the calibrated controller on held-out sequences and placement offsets under the same pass criteria. |
+| 6 | Validate on hardware | Measure alignment tolerances, switch force, travel and repeatability. Verify startup clearance and sustained typing on the assembled rig. |
+
+Keep `0123456789.` as a regression case. Its row order favors clustering.
+Include repeated digits, decimal entries, alternating distant keys and seeded
+random strings. For the short arm, compare against the [295 mm extension-spring
+run](../results/short_so100/extensions_string.json) under matching conditions.
+The current adapter sweep uses an ideal joint spring for its scene. Verify
+loaded motion with the modeled twin extension springs before drawing hardware
+conclusions.
+
+## Original compact-arm plan and experiment history
+
+### Motivation
 
 Today the rotary-arm controller types with **one finger**. The learned policy
 (`sim/train_rotary_policy.py`, [M6 results](../results/m6/rotary-arm/README.md))
@@ -11,10 +93,10 @@ keystroke and the other fingers never type. This is slow and wastes the hand's
 eight finger servos.
 
 The goal is the human strategy: **type with several fingers from a fixed palm
-pose, and move the arm only when no finger can reach the next key.** Fewer arm
-moves means faster typing and lower peak arm torque.
+pose, and move the arm only when no finger can reach the next key.** Measure whether fewer arm
+moves reduce total typing time and peak arm torque.
 
-## What already exists (and the key constraint)
+### What already exists (and the key constraint)
 
 A full **fixed-palm multi-finger kinematics layer** is already built and tested,
 but it is not connected to the arm or to RL:
@@ -47,7 +129,7 @@ palm between finger presses. Fingers cover a cluster of keys cheaply; the arm
 re-centers the palm over the next cluster only when needed. This plan builds
 that combination and only then extends RL.
 
-## Scope and non-goals
+### Scope and non-goals
 
 - **In scope:** multi-finger typing for the 11 numpad keys (`0`–`9`, `.`) on the
   **compact rotary arm** (`GEOMETRIES["compact"]`, CAD-backed scene), measured in
@@ -63,9 +145,9 @@ servo model, and contact assumptions. A "pass" still means the exact key-down /
 key-up switch sequence, no stray key contacts, no obstacle contacts, and no
 saturated actuator steps, per the current `report()` checks.
 
-## Staged plan
+### Staged plan
 
-### Stage 1 — Multi-finger typing is *possible* without RL (kinematics + scripted)
+#### Stage 1 — Multi-finger typing is *possible* without RL (kinematics + scripted)
 
 Prove the hand can press each of the 11 keys with one of the available typing
 fingers from a **fixed arm/palm pose**, using scripted finger strokes, and map
@@ -90,7 +172,7 @@ palm poses to beat one finger, decide whether to add the index typing shell
 before continuing. This is the kinematic feasibility gate; do not let later
 stages paper over a reach problem with deeper presses.
 
-### Stage 2 — Planner: assign keys to fingers, move the arm only when needed
+#### Stage 2 — Planner: assign keys to fingers, move the arm only when needed
 
 Add a planner that, for a target string, decides for each character whether a
 finger can reach it from the current palm pose (cheap, fast, no arm move) and
@@ -113,7 +195,7 @@ Gate: the planner must type the nominal string with fewer arm moves and less
 time than today's one-finger baseline, with zero stray contacts. Most of the
 speed-up is expected here, before any RL.
 
-### Stage 3 — RL, narrowed to what the planner cannot do by hand
+#### Stage 3 — RL, narrowed to what the planner cannot do by hand
 
 Extend learning only where a hand-written planner leaves value on the table,
 keeping the current design's strength (robust switch-calibrated press depth
@@ -132,7 +214,7 @@ under hidden keypad offsets). In increasing order of risk:
 3. **Continuous finger joint corrections** under calibration feedback — last,
    because continuous finger control raises self- and case-collision risk a lot.
 
-## Speed improvements (largely independent of finger count)
+### Speed improvements (largely independent of finger count)
 
 Current timing is dominated by conservative scripted motion, so some speed is
 available without RL:
@@ -147,7 +229,7 @@ available without RL:
 - **Reward shaping:** add a time penalty so the planner/policy is pushed toward
   finger presses and shorter strokes.
 
-## Risks and cautions
+### Risks and cautions
 
 - **Reach, not press depth, is the hard limit.** The fixed-palm mount search
   already shows a single palm can't reach all keys. Validate reach (Stage 1)
@@ -160,9 +242,9 @@ available without RL:
   assumptions; nothing here says anything about the real hand until bench
   validation, consistent with the rest of the project plan.
 
-## Progress
+### Progress
 
-### Stage 1 — done (reachability proven, press primitive validated in physics)
+#### Stage 1 — done (reachability proven, press primitive validated in physics)
 
 Environment set up: pip bootstrapped into `.venv`, installed `mink 0.0.13`,
 `mujoco 3.3.2`, `trimesh 5.2.4`, `opencv-contrib-python`, `qpsolvers`, and cloned
@@ -203,7 +285,7 @@ Two implementation findings worth keeping:
    yaw) pose; base yaw rotates the hand, so reachability off-nominal must be
    read from the live wrist rotation (handled in Stage 2).
 
-### Stage 2 — done (end-to-end typing passes with per-pose switch-closure validation)
+#### Stage 2 — partial (per-pose taps validated, continuous execution pending)
 
 New module `sim/multifinger_plan.py`:
 
@@ -228,7 +310,7 @@ New module `sim/multifinger_plan.py`:
       .venv/bin/python sim/multifinger_plan.py --sequence 0123456789. --plan-only
       .venv/bin/python sim/multifinger_plan.py --sequence 0123456789.
 
-- **End-to-end physics run — passing.** `0123456789.` types cleanly in **4 palm
+- **Fixture test with per-tap resets — passing.** `0123456789.` types cleanly in **4 palm
   poses / 3 arm moves** and **10.585 s** (one-finger baseline: 11 moves,
   27.472 s), every key a clean down/up with only the correct typing tip in
   contact.
@@ -247,13 +329,13 @@ never closes and the extra-flex loop only curls the finger further away. The gri
 on the good branch. The physics switch-closure validation rejects such cells and
 the planner routes `456` to the ring finger instead (`rrr`), which tracks cleanly.
 
-**Residual (resolved below in Stage 3.1):** in the first end-to-end run several
+**Residual (resolved below in Stage 3.1):** in the first fixture run several
 taps bottomed out at ~4 mm full key travel. The per-tap re-seed shortcut (held
 pose re-settled before each tap; its settle steps excluded from the reported
 time) remains; sequential typing should instead return the finger to a neutral
 hover.
 
-### Stage 3.1 — per-finger press depth: a calibrated depth rule, not RL
+#### Stage 3.1 — per-finger press depth: a calibrated depth rule, not RL
 
 The Stage 2 residual (keys bottoming out at ~4 mm) came from the press
 primitive, not from any hard limit. The old `finger_tap` descended to a fixed
@@ -285,7 +367,7 @@ Stage 3.2 (learned finger/arm decision) and 3.3 (continuous joint corrections)
 stay gated: 3.2 only "if the Stage 2 heuristic underperforms," and it currently
 types the nominal string cleanly, so neither is active work.
 
-### Speed — shorter lift-off phases (done); overlap and sweep caching remain
+#### Speed — shorter lift-off phases (done); overlap and sweep caching remain
 
 A per-phase timing breakdown of the `0123456789.` run showed the 11 finger taps
 cost ~8 s and the 3 arm moves ~2.25 s. The tap phases are the target, but they
@@ -309,10 +391,10 @@ narrowing the ~284 s grid coverage sweep in `plan`, and replacing the per-tap
 re-seed with a neutral-hover return. The time-penalized reward item is moot
 while there is no active RL.
 
-### Checklist
+#### Checklist
 
 - [x] Stage 1 — reachability map and feasibility proven; scripted press primitive validated in MuJoCo at the nominal palm pose
-- [x] Stage 2 — accurate palm IK, coverage model, and greedy planner done; per-pose physics switch-closure validation drops grid cells where the parallel linkage flips branch, so `0123456789.` types end-to-end (4 poses, 3 arm moves, ~8.3 s vs 27.472 s baseline), every key a clean down/up
+- [~] Stage 2 — palm IK, coverage and greedy planning work in the fixture test (4 poses, 3 moves, 8.31 s of counted actions). Continuous actuator-driven validation remains open.
 - [x] Stage 3.1 — per-finger press depth solved without RL: a switch-calibrated depth (−5.0 mm) plus a gentle switch-stop fallback replaces the fixed extra-flex; 0/11 taps bottom out (2.0–3.2 mm travel). A depth sweep (`sim/probe_finger_depth.py`) showed the response is clean, so no training loop is warranted.
 - [ ] Stage 3.2/3.3 — gated: learned finger/arm decision only if the Stage 2 heuristic underperforms (it does not today); continuous joint corrections last
 - [~] Speed — shorter lift-off phases done (`0123456789.` in 8.31 s, ~20% faster, still 0/11 bottom-out); still open: motion overlap, caching/narrowing the ~284 s grid coverage sweep in `plan`, and a neutral-hover return between taps
@@ -323,47 +405,37 @@ Target: type the numpad with all four Pollen *stock* finger shells on the
 shortened SO-ARM100 arm (spring-assisted), re-centering the palm with the arm
 only when needed, as on the compact arm.
 
-### Reach gate (Stage 1 equivalent) — CONCERN as-is, drives a geometry change
+### Stock reach review
 
-`sim/so100_stock_reach.py` runs the kinematic reach gate the plan insists on
-("reach, not press depth, is the hard limit") before any planner or RL. It holds
-the SO-ARM100 at a grid of hover palm poses, reads the live wrist pose/rotation,
-and computes per-finger reach of the 11 numpad keys from the shared finger pose
-grid with the **stock-shell** contact hulls (the grid stores body poses, so no
-regeneration is needed; only the hulls change).
+[The original sweep](../sim/so100_stock_reach.py#L89-L119) reported five keys
+(`0 . 1 2 3`) across sampled poses and at most four from one pose. Its Y range
+of −150 to −100 mm was described as a palm position. However,
+[`ShortArm.ik`](../sim/probe_short_so100.py#L229-L246) solves for the ring
+fingertip reference. Reading the live wrist transform afterward is correct,
+but cannot recover the missing samples over the keypad.
 
-Result: with the stock shells the four fingers reach at most **5 of 11 keys**
-(`0 . 1 2 3`, the near rows; best 4 from one pose) and **never `4`–`9`**. Cause
-is geometric, not a bug:
+A limited review check used the stock direct mount at 295 mm, zero roll,
+a 1 mm minimum top margin and fingertip targets in millimetres with
+X in {−20, 0, 20}, Y in {0, −40, −50} and Z = −5. The sampled subset already
+yielded candidate strokes for all 11 keys across poses. At (0, 0, −5), for
+example, the live wrist was approximately (−22, −110, 113) mm and the reach
+map included `4`, `8` and `9`. One candidate for `.` at (−20, −50, −5)
+had about −0.5 mm neighboring-key clearance. This was a partial diagnostic,
+with no continuous presses or proof of four-finger participation.
 
-- The SO-ARM100 wrist interface sits **~135 mm above the keytops**; the stock
-  fingers hang ~130 mm, so at the natural hover they fall ~13 mm short.
-- Fingers only reach in a narrow wrist-height band (~110–117 mm), and lowering
-  the wrist also pitches the hand (the 4-DOF IK couples height and tilt),
-  swinging the contact curve off the far keys.
-- Stock shells are blunter than the narrow typing shells, so their contact curve
-  crosses fewer keycaps.
+### Geometry decision deferred
 
-By contrast the compact arm hovers ~40 mm above the keys with narrow typing
-shells and reaches ~5 keys/pose, all 11 across 3 poses. So all-fingers on the
-SO-ARM100 is **not viable with the current geometry**.
-
-### Decision: change the geometry (option 2)
-
-Lower the effective wrist-to-keytop height toward the compact arm's ~40 mm so
-the stock fingers can flex onto the keys without the arm pressing per key. The
-primary lever is the **wrist adapter / hand mount height** (and its pitch), not
-the numpad: widening the numpad pitch would make reach harder, so leave
-`PITCH_MM = 19.05` unless a specific key-spacing reference says otherwise. Re-run
-the reach gate after each geometry change; only proceed to the planner and depth
-controller once the gate clears (enough keys per pose to beat the one-finger
-baseline).
+The previous conclusion that stock fingers cannot reach `4`–`9` is withdrawn.
+Retain the direct mount as the baseline and leave keypad pitch unchanged.
+The compact arm's 40 mm palm height is one reference pose, not a requirement
+for the short arm. Compare mounts using the same workspace, margin and
+clearance criteria before selecting an adapter.
 
 The single-finger SO-ARM100 RL depth controller (`sim/train_short_so100_policy.py`,
 results in `results/short_so100_rl/`) remains the working fallback for this arm;
 it does not depend on the reach gate.
 
-### Geometry adaptation — in progress (adapter recovers reach)
+### Exploratory adapter results
 
 `sim/so100_multifinger.py` adds a `MultiFingerShortArm(ShortArm)` that mounts the
 stock hand through a two-knob adapter — a bracket **drop** (extension along the
@@ -376,15 +448,16 @@ Checks so far (reach gate, margin 0.5 mm):
 - Numpad key pitch confirmed against the CAD (`Num Pad Top.STL`): a 5×4 grid of
   16 mm cutouts at exactly 19.0 mm pitch, within 0.05 mm of the sim's assumed
   19.05 mm. No numpad spacing change is warranted.
-- Flat mount (no adapter): 0/11 reachable — reproduces the gate failure.
+- Flat mount (no adapter) yielded 0/11 in this coarse joint sweep. Its
+  [15–90 mm wrist-height filter](../sim/so100_multifinger.py#L125-L139)
+  excludes the 113 mm example above, so this is not a comparable baseline.
 - Stock hulls placed at the compact arm's exact working palm pose: **5 keys per
-  pose, all 11 reachable** across an xy sweep — proves the pose is the fix.
+  pose, all 11 reachable** across an xy sweep. This is a geometric result only.
 - Adapter search (drop × pitch) already finds strong candidates, e.g.
   **drop ≈ 20 mm, pitch ≈ −55°: 6 keys per pose, 9/11 reachable** (better
   per-pose than the compact arm). A finer search for the drop/pitch that reaches
   all 11 was paused mid-run; the per-candidate scene sweep is slow and needs
   speeding up or narrowing before the final adapter parameters are locked.
 
-Next: finish the adapter search and lock the drop/pitch; then port the planner
-(palm-placement IK + per-pose switch-closure validation) and the calibrated-depth
-press to this scene; then decide RL-vs-rule for per-finger depth by measurement.
+Keep these adapter results as exploratory data. Revisit drop and pitch only
+if the stock-hand evaluation identifies a shared mount limitation.
