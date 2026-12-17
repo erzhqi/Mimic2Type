@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typing replay · Mimic2Type</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101317;color:#f6f8fc;font:15px system-ui,sans-serif}
+main{width:min(1220px,94%);margin:3vh auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(24px,3vw,38px);letter-spacing:-.04em;margin:3px 0 12px}
+small,label{color:#a5b2c2;font-size:13px}b,#typed{font-family:ui-monospace,monospace;font-size:21px}
+#typed,.green{color:#64e6aa}.blue{color:#54d7fa}.gold{color:#ffc164}
+#keys{display:flex;gap:6px;overflow:auto;margin:10px 0 16px}
+button,select{font:inherit;color:inherit;background:#212831;border:1px solid #404952;border-radius:8px;padding:9px 15px;cursor:pointer}
+button:hover,button:focus-visible,select:hover{border-color:#54d7fa}
+#keys button{padding:6px;flex:1;min-width:54px}#keys small{display:block;font-size:12px}
+#keys .current{background:#163847;border-color:#54d7fa;color:#72deff}
+figure{position:relative;background:#000;margin:0;border:1px solid #343940;border-radius:12px;overflow:hidden}
+img{display:block;width:100%}figure span{position:absolute;left:1%;top:4%;background:#101317d9;border-radius:6px;padding:4px 9px;font-size:12px}
+figure span+span{left:51%}figure:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #333941}
+.line{margin:12px 0}.metric{min-width:110px}.metric small{display:block;margin-bottom:4px}
+input{width:100%;margin:5px 0 13px;accent-color:#55d8fd;cursor:pointer}
+nav{justify-content:flex-start;gap:7px}#play{background:#67ddff;color:#101317;font-weight:700;min-width:110px}
+#clock{margin-left:auto;font:14px monospace;color:#c0cbd7}footer{line-height:1.6;color:#a5b2c2;margin-top:18px;font-size:14px}
+@media(max-width:640px){button,select{padding:8px;font-size:13px}figure span{font-size:10px}b{font-size:17px}#keys{display:grid;grid-template-columns:repeat(5,1fr)}}
+</style>
+<main>
+<header><div><small>MUJOCO &nbsp; / &nbsp; MOTION PLANNER + PPO</small><h1>Three-finger typing</h1></div>
+<div><small>Registered digits</small><div id="typed"></div></div></header>
+<div id="keys" aria-label="Select a keystroke"></div>
+<figure><img id="view" width="1280" height="384" style="height:auto" alt="Synchronized MuJoCo views of the arm and the selected fingertip"><span>Arm motion</span><span>Fingertip</span></figure>
+<div class="line">
+<div class="metric"><small>Target</small><b id="target" class="blue"></b></div>
+<div class="metric"><small>Phase</small><b id="phase"></b></div>
+<div class="metric"><small>Travel / peak</small><b id="travel"></b></div>
+<div class="metric"><small>Switch down / up</small><b id="edges"></b></div>
+</div>
+<input type="range" id="scrub" min="0" value="0" aria-label="Simulation time in milliseconds">
+<nav>
+<button id="play">Play all</button><button id="one">Replay key</button>
+<button id="peak">Peak press</button>
+<button id="back" aria-label="Previous frame">− Frame</button><button id="next" aria-label="Next frame">+ Frame</button>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+<span id="clock"></span></nav>
+<footer>Select a digit to watch its stroke. The <span class="blue">active finger</span> presses the <span class="gold">target key</span>, which turns <span class="green">green</span> when its switch closes.
+Switch times are measured from the start of each stroke. Use ← and → to step through frames.<br>
+Recorded in a continuous simulation at 1 ms intervals. Playback starts after startup. The arm planner and PPO network coordinate the movement, and switch feedback stops the press.</footer>
+</main>
+<script>
+const clips=__CLIPS__;
+const $=id=>document.getElementById(id);
+let total=0, frames=[],digits='';
+for(const [i,c] of clips.entries()){
+  c.start=total;
+  for(const [ms,phase,depth,img] of c.frames){
+    frames.push({i,time:total+ms-1,phase,depth,img:'data:image/jpeg;base64,'+img});
+  }
+  total+=c.ms; digits+=c.key;
+  const btn=document.createElement('button');
+  btn.innerHTML='<b>'+c.key+'</b><small>'+c.finger+'</small>';
+  btn.onclick=()=>stroke(i);
+  $('keys').append(btn);
+}
+$('scrub').max=total-1;
+let index=-1,playing=false,t=0,end=total,last=0;
+function show(n){
+  n=Math.max(0,Math.min(frames.length-1,n));
+  if(n===index)return;
+  index=n;
+  const f=frames[n], c=clips[f.i],ms=f.time-c.start+1,down=ms>=c.down&&ms<c.up;
+  $('view').src=f.img;
+  $('target').textContent=c.key+' · '+c.finger;
+  $('phase').textContent=f.phase;
+  $('phase').className=down?'green':'';
+  $('travel').textContent=f.depth.toFixed(2)+' / '+c.depth.toFixed(2)+' mm';
+  $('edges').textContent=c.down+' / '+c.up+' ms';
+  $('typed').textContent=digits.slice(0,f.i+Number(ms>=c.down))||'—';
+  $('clock').textContent=((f.time+1)/1000).toFixed(2)+' / '+(total/1000).toFixed(2)+' s';
+  $('scrub').value=f.time;
+  [...$('keys').children].forEach((b,i)=>b.classList.toggle('current',i===f.i));
+}
+function seek(ms){
+  t=ms;
+  let n=0;
+  while(n+1<frames.length&&frames[n+1].time<=ms)n++;
+  show(n);
+}
+let handle;
+function pause(){
+  cancelAnimationFrame(handle);playing=false;
+  $('play').textContent=index===frames.length-1?'Replay all':index===0?'Play all':'Continue';
+}
+function tick(now){
+  const ms=t+(now-last)*Number($('rate').value);last=now;
+  if(ms>=end){seek(end-1);pause();return}
+  seek(ms);handle=requestAnimationFrame(tick);
+}
+function start(limit){
+  end=limit;playing=true;last=performance.now();$('play').textContent='Pause';
+  handle=requestAnimationFrame(tick);
+}
+function stroke(i){pause();const c=clips[i];seek(c.start);start(c.start+c.ms)}
+function step(d){show(index+d);t=frames[index].time;pause()}
+$('play').onclick=()=>{if(playing)return pause();if(index===frames.length-1)seek(0);start(total)};
+$('one').onclick=()=>stroke(frames[index].i);
+$('peak').onclick=()=>{const c=clips[frames[index].i];seek(c.start+c.peak-1);pause()};
+$('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);
+$('scrub').oninput=e=>{seek(+e.target.value);pause()};
+document.onkeydown=e=>{
+ if(e.target.matches('select,input'))return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+};
+show(0);
+</script></html>

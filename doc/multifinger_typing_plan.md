@@ -94,6 +94,43 @@ controller took 28% longer. Both timings exclude startup. The controllers
 use different home poses, collision checks and return motions. Optimize
 the long finger parking moves before claiming a speed benefit.
 
+### Neural press correction
+
+A [trained residual controller](../results/column_policy/README.md) now
+passes all ordered pairs both at nominal placement and with the arm
+raised 1 mm at a 1 ms timestep. It uses finger motor tracking errors
+during the stroke. The linear and neural corrections both passed 49/50
+taps across five placements. The fixed controller remains the reference
+for the sensitivity measurements below.
+
+### Randomized training and switch feedback
+
+The [second training study](../results/column_randomized/README.md) used
+240 taps across 24 simulated setups with randomized dynamics, placement,
+feedback delay, noise and encoder quantization. The tuned network passed
+98/100 comparison taps by itself and 100/100 with switch feedback.
+At nominal height and +1 mm, both fixed and tuned switch controllers
+passed every ordered pair. Learning reduced extra descents from 91 to 2
+across 202 taps. A separate six-setup holdout favored fixed switch control
+(60/60 versus 59/60). The ring shell brushed the decimal key during a
+3 stroke. Keep the fixed switch controller as the reference and address
+lateral clearance before making the neural controller the default.
+
+### Unified residual PPO
+
+The [unified controller](../results/column_unified/README.md) passed all
+100 ordered pairs at nominal height and again at +1 mm. On 50 new simulated
+setups it achieved 1,000/1,000 clean taps, 1.739 s/key and 0.416 N·m peak
+arm torque with zero saturation and zero unintended contacts. A 0.5 ms
+replay passed 100/100 taps. The matched zero-residual controller also passed
+1,000/1,000 at 1.789 s/key and 0.407 N·m. Use PPO for the faster simulation
+demo and retain zero residual as the lower-torque fallback.
+
+The controller uses an estimated pose with synthetic noise. Measure actual
+pose error and switch thresholds before transferring to hardware. Include
+index–middle clearance on 1 and 4 in the next stress test because those
+shells touched twice during exploratory training.
+
 ### Placement sensitivity
 
 The [offset sweep](../results/short_so100/columns_offsets.json) changed

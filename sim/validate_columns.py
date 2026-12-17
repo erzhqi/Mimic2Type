@@ -133,10 +133,13 @@ class Trial:
         hover = self.u
         u = hover.copy()
         u[2 * f : 2 * f + 2] = hm.motors_from(t["flex_press"], t["abd"])
-        self.move(self.q, u, 0.23, 0.13)
+        self.press(key, f, u)
         self.move(self.q, hover, 0.23, 0.12)
         self.active = None
         self.move(self.q, home, 0.45, 0.1)
+
+    def press(self, key, finger, target):
+        self.move(self.q, target, 0.23, 0.13)
 
     def run(self, sequence):
         a = self.arm
