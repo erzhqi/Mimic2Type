@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "speed_mm_s": 60,
+    "distance_mm": 295.0,
+    "aim_mm": -5,
+    "press_mm": -3,
+    "lift_mm": 24,
+    "roll_deg": 0,
+    "spring": 0,
+    "extensions": true,
+    "timestep": 0.001,
+    "sequence": "0123456789",
+    "pairs": false,
+    "view": false
+  },
+  "joints": [
+    "pan",
+    "lift",
+    "pitch",
+    "roll"
+  ],
+  "torque_limit_nm": 0.49,
+  "startup": {
+    "passed": true,
+    "events": [],
+    "peak_travel_mm": {},
+    "obstacle_contacts": [],
+    "key_contact_geoms": [],
+    "peak_torque_nm": {
+      "pan": 0.0,
+      "lift": 0.077,
+      "pitch": 0.339,
+      "roll": 0.0
+    },
+    "peak_tracking_error_deg": {
+      "pan": 0.0,
+      "lift": 0.0,
+      "pitch": 0.0,
+      "roll": 0.0
+    },
+    "saturated_steps": 0,
+    "switches_and_contacts_ok": true
+  },
+  "typing": {
+    "passed": true,
+    "events": [
+      [
+        "0",
+        "down"
+      ],
+      [
+        "0",
+        "up"
+      ],
+      [
+        "1",
+        "down"
+      ],
+      [
+        "1",
+        "up"
+      ],
+      [
+        "2",
+        "down"
+      ],
+      [
+        "2",
+        "up"
+      ],
+      [
+        "3",
+        "down"
+      ],
+      [
+        "3",
+        "up"
+      ],
+      [
+        "4",
+        "down"
+      ],
+      [
+        "4",
+        "up"
+      ],
+      [
+        "5",
+        "down"
+      ],
+      [
+        "5",
+        "up"
+      ],
+      [
+        "6",
+        "down"
+      ],
+      [
+        "6",
+        "up"
+      ],
+      [
+        "7",
+        "down"
+      ],
+      [
+        "7",
+        "up"
+      ],
+      [
+        "8",
+        "down"
+      ],
+      [
+        "8",
+        "up"
+      ],
+      [
+        "9",
+        "down"
+      ],
+      [
+        "9",
+        "up"
+      ]
+    ],
+    "peak_travel_mm": {
+      "7": 2.413,
+      "8": 2.397,
+      "9": 2.353,
+      "4": 2.822,
+      "5": 2.804,
+      "6": 2.758,
+      "1": 3.241,
+      "2": 3.221,
+      "3": 3.172,
+      "0": 3.652
+    },
+    "obstacle_contacts": [],
+    "key_contact_geoms": [
+      "finger3_distal_collision"
+    ],
+    "peak_torque_nm": {
+      "pan": 0.049,
+      "lift": 0.155,
+      "pitch": 0.358,
+      "roll": 0.009
+    },
+    "peak_tracking_error_deg": {
+      "pan": 0.15,
+      "lift": 0.27,
+      "pitch": 0.35,
+      "roll": 0.01
+    },
+    "saturated_steps": 0,
+    "switches_and_contacts_ok": true,
+    "time_s": 22.507
+  },
+  "spring_span_mm": [
+    71.818,
+    95.932
+  ],
+  "force_each_n": [
+    4.559,
+    8.658
+  ],
+  "passed": true
+}

@@ -2,15 +2,120 @@
 
 ## Design review and current priorities
 
-**Keep the shortened SO-ARM100 and stock hand as the baseline. Mechanical
-redesign remains an open decision.** The current evidence supports combining
-finger strokes with arm repositioning. It does not establish that the hand
-needs a different wrist mount or finger linkage. The roadmap below supersedes
-the original stage status and adapter decision recorded later in this document.
+**Use three fingers by column on the shortened SO-ARM100.** The first
+[angled adapter](../hardware/short_so100/columns/README.md) passes the
+geometric clearance screen for all ten digits with stock shells in four
+arm poses. Keep the direct mount as the control. Continuous typing passes at nominal
+placement in MuJoCo. Physical fit and placement calibration remain open.
+
+### Column assignment and arm motion
+
+| Finger | Required digits | Role |
+| --- | --- | --- |
+| Index | `0147` | Left column and wide zero |
+| Middle | `258` | Centre column |
+| Ring | `369` | Right column |
+| Thumb | — | Parked, included in clearance checks |
+
+The arm may assist every stroke. Prefer one shared pose for each of
+`789`, `456` and `123`, plus one for `0`. Each finger must press its own
+key independently with the others parked. Four poses describe the set of
+available positions. An arbitrary string can require many transitions.
+Defer the decimal point and thumb typing for this experiment. This scope
+supersedes the four-finger and eleven-key targets in the historical sections.
+
+### Direct mount and adapter comparison
+
+An initial 295 mm direct-mount sweep with zero roll found a candidate for
+each assigned digit by moving the arm between keys. The best observed
+minimum neighboring-key gaps per finger were 1.95 mm for index, 2.10 mm
+for middle and 1.03 mm for ring. The tightest stroke was `6`. These are
+exploratory samples. The minimum pose count remains unknown.
+The earlier nine-position diagnostic alone did not cover these columns.
+
+The new search varies the four arm joints and evaluates the three assigned
+fingers at the same wrist transform. It checks multiple abduction columns
+per finger, since the largest keytop margin can still clip a neighbor.
+The +25° bracket with 15 mm extra reach gave the following results.
+Entries are the minimum neighboring-key gaps in mm for each stroke.
+
+| Pose | Index | Middle | Ring | Wrist X / Y / Z (mm) |
+| --- | ---: | ---: | ---: | --- |
+| `789` | 2.84 | 1.64 | 2.07 | −34.8 / −114.1 / 94.0 |
+| `456` | 1.97 | 1.26 | 2.01 | −34.4 / −126.6 / 100.8 |
+| `123` | 2.10 | 1.44 | 1.40 | −34.3 / −141.4 / 108.2 |
+| `0` | 3.03 | — | — | −29.0 / −161.1 / 116.6 |
+
+Wrist X spans only 0.52 mm across the three full rows. Key `5` now limits
+both neighboring clearance (1.26 mm) and top margin (1.14 mm). These small
+margins warrant sensitivity tests. Both profiles pass with matched mesh
+sampling. Narrowing the rounded pad by up to 2.4 mm changed the worst
+gap from 1.263 to 1.259 mm. Keep the stock shell. A different mesh of
+the same stock shape dropped `4` below the top-margin threshold.
+See the [saved strokes](../hardware/short_so100/columns/screen.json) and
+[replay instructions](../hardware/short_so100/columns/README.md).
+
+### Continuous column validation
+
+**All ten digits and all 100 ordered pairs pass at nominal placement.**
+The [controller](../sim/validate_columns.py) uses the angled adapter STL
+for collision and inertia, the stock shells and twin extension springs at
+295 mm. The arm starts above `789` with lift increased and pitch decreased
+by 15° each. The fingers park at −0.86 rad flexion and zero abduction
+with the thumb neutral. Only the active finger leaves park. Holding all
+three at approach together caused inter-finger collisions, stray presses
+and a duplicate switch event on `6`. Parking at −0.55 rad also caused
+collisions.
+
+Each run uses a single physics trajectory with no state resets or pinned
+joints after initialization. Startup takes 1.561 s and is checked separately.
+Each tap includes any row change, approach, press, release and return to
+park. Each must produce exactly one down/up pair and only the intended
+distal contact. Unexpected modeled contacts, bottom-outs, motor saturation,
+finger motor limit violations and simulator warnings fail the run.
+
+| Run | Clean taps | Typing time | Key travel | Peak arm torque |
+| --- | ---: | ---: | ---: | ---: |
+| [Digits in order, 1 ms](../results/short_so100/columns_digits.json) | 10/10 | 28.792 s | 2.50–2.94 mm | 0.389 N·m |
+| [All pairs, 1 ms](../results/short_so100/columns_pairs.json) | 101/101 | 309.882 s | 2.50–2.94 mm | 0.414 N·m |
+| [All pairs, 0.5 ms](../results/short_so100/columns_pairs_fine.json) | 101/101 | 309.852 s | 2.50–2.93 mm | 0.409 N·m |
+
+The 101-digit sequence contains each ordered pair once, including all ten
+repeats. Both runs required 73 arm moves. Pitch was the most heavily loaded
+joint, with about 0.076 N·m remaining under the modeled 0.49 N·m cap at
+1 ms. Finger torque peaked at 0.248 N·m. Peak finger motor tracking error
+was 0.061 rad and the smallest remaining finger joint margin was 0.015 rad.
+The simulation checks inter-finger shell contacts. It does not model all
+internal linkage contacts, cable routing or spring hardware collisions.
+
+The [single-finger direct mount](../results/short_so100/single_digits.json)
+took 22.507 s for `0123456789` under its existing controller. The column
+controller took 28% longer. Both timings exclude startup. The controllers
+use different home poses, collision checks and return motions. Optimize
+the long finger parking moves before claiming a speed benefit.
+
+### Placement sensitivity
+
+The [offset sweep](../results/short_so100/columns_offsets.json) changed
+one dimension per ten-digit run without retuning. All eight startups passed.
+
+| Change from nominal | Clean digits | Observation |
+| --- | ---: | --- |
+| Arm X or Y, ±1 mm | 10/10 each | Both directions passed on both axes |
+| Arm Z, −1 mm | 10/10 | Maximum travel rose to 3.76 mm |
+| Arm Z, +1 mm | 5/10 | `4`, `5`, `7`, `8` and `9` missed closure |
+| Wrist along roll axis, −3.8 mm | 0/10 | Maximum travel was 0.51 mm |
+| Wrist along roll axis, +3.8 mm | 0/10 | All ten bottomed out, with stray contacts |
+
+The wrist test translates the hand while retaining nominal bracket inertia.
+Measure the assembled 24.8 mm roll-face-to-wrist distance and keytop
+height before powered tests. Recalculate poses for the measured geometry.
+These samples do not establish a continuous tolerance range. See the
+[replay commands](../hardware/short_so100/columns/README.md#continuous-simulation).
 
 Commit `b518b4b` introduced the [short arm and spring mounts](short_so100.md).
-The multifinger plan began in `b44c096`. This review covers changes through
-`4acc9b6`.
+The multifinger plan began in `b44c096`. The earlier review in `57fb404`
+covered changes through `4acc9b6`.
 
 ### What the evidence supports
 
@@ -38,10 +143,9 @@ The multifinger plan began in `b44c096`. This review covers changes through
 
 ### Mechanical design alternatives
 
-Decide how to weigh human-like hand use against typing speed and reliability.
-Report which fingers contribute clean taps and what each adds to coverage or
-speed. Treat four-finger participation as a separate demonstration goal unless
-it improves the typing task. In particular, count thumb presses explicitly.
+Preserve the column assignment during comparisons. Report speed, reliability,
+joint margins and arm travel. Count a row only when all assigned fingers
+can tap from its shared pose. Keep per-key fallback poses in a separate count.
 
 | Alternative | Evidence that would justify it | Relative complexity |
 | --- | --- | --- |
@@ -67,16 +171,16 @@ clearance data for comparison. Its appearance has yet to be assessed.
 | 0 | Establish comparable baselines | Run one continuous simulation per trial with actuator control, no joint pinning or state resets after initialization. Use the same start, finish and timing rules for both controllers on each arm. |
 | 1 | Characterize the stock hand | Report geometric, clearance-screened and dynamically validated coverage. Classify failures by reach, interference, tracking, linkage branch or transition. |
 | 2 | Decide whether to change hardware | Compare alternatives against the same stock baseline. Retain stock geometry if it meets the goals. Document the failure each proposed change resolves and any loss of clearance or torque margin. |
-| 3 | Validate continuous typing | Pass all 11 singles and all 121 ordered pairs including repeats in a continuous sequence. Record startup separately and check every move, press and release against the pass criteria below. |
+| 3 | Validate continuous typing | Pass all 10 digit singles and all 100 ordered pairs including repeats in a continuous sequence. Record startup separately and check every move, press and release against the pass criteria below. |
 | 4 | Optimize assignment and motion | Beat the same-arm single-finger baseline on representative strings. Report total simulated time, arm moves, finger use, peak torque, saturated steps, bottom-outs and errors. Report planning time separately. |
 | 5 | Assess learning only if needed | Require a measurable gain over the calibrated controller on held-out sequences and placement offsets under the same pass criteria. |
 | 6 | Validate on hardware | Measure alignment tolerances, switch force, travel and repeatability. Verify startup clearance and sustained typing on the assembled rig. |
 
-Keep `0123456789.` as a regression case. Its row order favors clustering.
-Include repeated digits, decimal entries, alternating distant keys and seeded
+Use `0123456789` for this stage. Keep `0123456789.` for later regression. Its row order favors clustering.
+Include repeated digits, alternating distant keys and seeded
 random strings. For the short arm, compare against the [295 mm extension-spring
 run](../results/short_so100/extensions_string.json) under matching conditions.
-The current adapter sweep uses an ideal joint spring for its scene. Verify
+The historical adapter sweep used an ideal joint spring. Verify
 loaded motion with the modeled twin extension springs before drawing hardware
 conclusions.
 
@@ -399,7 +503,7 @@ while there is no active RL.
 - [ ] Stage 3.2/3.3 — gated: learned finger/arm decision only if the Stage 2 heuristic underperforms (it does not today); continuous joint corrections last
 - [~] Speed — shorter lift-off phases done (`0123456789.` in 8.31 s, ~20% faster, still 0/11 bottom-out); still open: motion overlap, caching/narrowing the ~284 s grid coverage sweep in `plan`, and a neutral-hover return between taps
 
-## All-fingers on the SO-ARM100 short arm (stock shells)
+## Historical four-finger SO-ARM100 investigation (stock shells)
 
 Target: type the numpad with all four Pollen *stock* finger shells on the
 shortened SO-ARM100 arm (spring-assisted), re-centering the palm with the arm
@@ -459,5 +563,5 @@ Checks so far (reach gate, margin 0.5 mm):
   all 11 was paused mid-run; the per-candidate scene sweep is slow and needs
   speeding up or narrowing before the final adapter parameters are locked.
 
-Keep these adapter results as exploratory data. Revisit drop and pitch only
-if the stock-hand evaluation identifies a shared mount limitation.
+These exploratory results used a different coverage objective. The current
+column study above uses a shared pose for each horizontal row.

@@ -1,0 +1,251 @@
+[
+  {
+    "axis": "datum",
+    "offset_mm": -3.8,
+    "passed": false,
+    "startup": true,
+    "clean_taps": 0,
+    "failed_keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "travel_mm": [
+      0.3622,
+      0.4007,
+      0.4052,
+      0.4662,
+      0.4148,
+      0.4477,
+      0.5081,
+      0.454,
+      0.4311,
+      0.4873
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "datum",
+    "offset_mm": 3.8,
+    "passed": false,
+    "startup": true,
+    "clean_taps": 0,
+    "failed_keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "travel_mm": [
+      4.0323,
+      4.048,
+      4.0099,
+      4.0311,
+      4.02,
+      4.0452,
+      4.0416,
+      4.0113,
+      4.0064,
+      4.0163
+    ],
+    "unexpected_contacts": [
+      [
+        "*",
+        "finger3_distal_collision"
+      ],
+      [
+        "/",
+        "finger2_distal_collision"
+      ],
+      [
+        "1",
+        "finger1_distal_collision"
+      ],
+      [
+        "4",
+        "finger1_distal_collision"
+      ],
+      [
+        "5",
+        "finger2_distal_collision"
+      ],
+      [
+        "6",
+        "finger3_distal_collision"
+      ],
+      [
+        "7",
+        "finger1_distal_collision"
+      ],
+      [
+        "8",
+        "finger2_distal_collision"
+      ],
+      [
+        "9",
+        "finger3_distal_collision"
+      ]
+    ],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "z",
+    "offset_mm": -1,
+    "passed": true,
+    "startup": true,
+    "clean_taps": 10,
+    "failed_keys": [],
+    "travel_mm": [
+      3.711,
+      3.5526,
+      3.6054,
+      3.7561,
+      3.3664,
+      3.4753,
+      3.6131,
+      3.2241,
+      3.227,
+      3.3443
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "z",
+    "offset_mm": 1,
+    "passed": false,
+    "startup": true,
+    "clean_taps": 5,
+    "failed_keys": [
+      "4",
+      "5",
+      "7",
+      "8",
+      "9"
+    ],
+    "travel_mm": [
+      2.0977,
+      2.0056,
+      2.0314,
+      2.1362,
+      1.885,
+      1.9528,
+      2.0484,
+      1.7844,
+      1.7744,
+      1.858
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "x",
+    "offset_mm": -1,
+    "passed": true,
+    "startup": true,
+    "clean_taps": 10,
+    "failed_keys": [],
+    "travel_mm": [
+      2.8989,
+      2.7704,
+      2.8088,
+      2.9357,
+      2.624,
+      2.7095,
+      2.8252,
+      2.5086,
+      2.5027,
+      2.604
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "x",
+    "offset_mm": 1,
+    "passed": true,
+    "startup": true,
+    "clean_taps": 10,
+    "failed_keys": [],
+    "travel_mm": [
+      2.8989,
+      2.7704,
+      2.8088,
+      2.9357,
+      2.624,
+      2.7095,
+      2.8252,
+      2.5086,
+      2.5027,
+      2.604
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "y",
+    "offset_mm": -1,
+    "passed": true,
+    "startup": true,
+    "clean_taps": 10,
+    "failed_keys": [],
+    "travel_mm": [
+      2.8989,
+      2.7704,
+      2.8088,
+      2.9357,
+      2.624,
+      2.7095,
+      2.8252,
+      2.5086,
+      2.5027,
+      2.604
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  },
+  {
+    "axis": "y",
+    "offset_mm": 1,
+    "passed": true,
+    "startup": true,
+    "clean_taps": 10,
+    "failed_keys": [],
+    "travel_mm": [
+      2.8989,
+      2.7704,
+      2.8094,
+      2.9357,
+      2.624,
+      2.7095,
+      2.8252,
+      2.5086,
+      2.5047,
+      2.604
+    ],
+    "unexpected_contacts": [],
+    "arm_saturated_steps": 0,
+    "finger_saturated_steps": 0
+  }
+]

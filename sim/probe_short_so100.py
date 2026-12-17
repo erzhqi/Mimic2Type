@@ -79,7 +79,7 @@ class ShortArm(RotaryTypingArm):
     joint_names = ("pan", "lift", "pitch", "roll")
     spring_refs = np.array([0.0, 2.3, 0.0, 0.0])
 
-    def __init__(self, args):
+    def __init__(self, args, *, column_mount=None):
         self.extensions = args.extensions
         self.spring_span = [np.inf, 0.0]
         self.speed = args.speed_mm_s / 1000
@@ -93,6 +93,24 @@ class ShortArm(RotaryTypingArm):
         hand = hm.build_spec(self.params, hm.Mount(), numpad=False)
         self.seeded, self.finger_ctrl, local = hand_reference(layout, self.params, hand, True)
         hand.body(WRIST).pos = [0, ADAPTER, 0]
+        if column_mount is not None:
+            hand.body(WRIST).pos = [0, ADAPTER + column_mount.extension, 0]
+            quat = np.zeros(4)
+            mujoco.mju_mulQuat(quat, column_mount.rotation, hand.body(WRIST).quat)
+            hand.body(WRIST).quat = quat
+            # Distinct bits enable inter-finger contacts without collisions
+            # between adjacent links of the same finger.
+            for f in range(hm.FINGERS):
+                for part in hm.SHELLS:
+                    g = hand.geom(f"finger{f + 1}_{part}_collision")
+                    bit = 16 << f
+                    g.contype |= bit
+                    g.conaffinity |= 240 ^ bit
+            # Fixed palm meshes also need to see the desk, keys and case.
+            for geom in hand.body(WRIST).geoms:
+                if geom.meshname:
+                    geom.contype = 1
+                    geom.conaffinity = 2
         roll = np.deg2rad(args.roll_deg)
         self.roll = roll
         x, y, z = hm.Mount().rotation() @ local
@@ -132,6 +150,11 @@ class ShortArm(RotaryTypingArm):
                 inertia=np.array(inertia) * 1e-6,
                 explicitinertial=True,
             )
+            if column_mount is not None and name == "roll":
+                parent.mass = column_mount.mass
+                parent.ipos = column_mount.center
+                parent.inertia = column_mount.inertia
+                parent.iquat = column_mount.iquat
             parent.add_joint(
                 name=name,
                 type=mujoco.mjtJoint.mjJNT_HINGE,
@@ -158,7 +181,9 @@ class ShortArm(RotaryTypingArm):
                 if name.endswith("_faces"):
                     continue
                 body = name.split("_")[0].rstrip("0123456789")
-                if self.extensions:
+                if column_mount is not None and name == "roll_adapter":
+                    vertices, faces = column_mount.mesh.vertices, column_mount.mesh.faces
+                elif self.extensions:
                     vertices, faces = printed_mesh(name, meshes)
                 else:
                     vertices, faces = meshes[name], meshes[name + "_faces"]
@@ -172,13 +197,16 @@ class ShortArm(RotaryTypingArm):
                 # Nonadjacent arm/hand collision masks. Adjacent fork and
                 # servo convex hulls overlap at the pivot by construction.
                 mask = {"base": 12, "pan": 12, "lift": 5, "pitch": 1, "roll": 1}[body]
+                affinity = 8 if body in ("pitch", "roll") else 0
+                if column_mount is not None and body in ("lift", "pitch", "roll"):
+                    affinity |= 2  # moving links against keys, case and desk
                 spec.body(body).add_geom(
                     name=name,
                     type=mujoco.mjtGeom.mjGEOM_MESH,
                     meshname=name,
                     mass=0,
                     contype=mask,
-                    conaffinity=8 if body in ("pitch", "roll") else 0,
+                    conaffinity=affinity,
                     rgba=[0.15, 0.17, 0.19, 1] if dark else [0.22, 0.51, 0.65, 1],
                 )
         if self.extensions:
