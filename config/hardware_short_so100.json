@@ -3,15 +3,15 @@
   "port": "/dev/cu.usbmodem5B790328661",
   "baud": 1000000,
   "arm": {
-    "pan":   { "id": 12, "zero": 152,  "sign": 1 },
-    "lift":  { "id": 11, "zero": 2492, "sign": 1 },
-    "pitch": { "id": 10, "zero": 2967, "sign": 1 },
-    "roll":  { "id": 9,  "zero": 544,  "sign": 1 }
+    "pan":   { "id": 12, "zero": 2048, "sign": -1 },
+    "lift":  { "id": 11, "zero": 3238, "sign": -1 },
+    "pitch": { "id": 10, "zero": 1965, "sign": -1 },
+    "roll":  { "id": 9,  "zero": 2048, "sign": -1 }
   },
   "hand": {
-    "ring":   [ { "id": 1, "zero": 2687, "sign": 1 }, { "id": 2, "zero": 1033, "sign": 1 } ],
-    "middle": [ { "id": 3, "zero": 3060, "sign": 1 }, { "id": 4, "zero": 1317, "sign": 1 } ],
-    "index":  [ { "id": 5, "zero": 3060, "sign": 1 }, { "id": 6, "zero": 833,  "sign": 1 } ],
-    "thumb":  [ { "id": 7, "zero": 2558, "sign": 1 }, { "id": 8, "zero": 988,  "sign": 1 } ]
+    "ring":   [ { "id": 1, "zero": 1803, "curled": 3023, "sign": 1 }, { "id": 2, "zero": 2128, "curled": 1040, "sign": 1 } ],
+    "middle": [ { "id": 3, "zero": 1876, "curled": 3101, "sign": 1 }, { "id": 4, "zero": 2187, "curled": 1121, "sign": 1 } ],
+    "index":  [ { "id": 5, "zero": 1983, "curled": 3154, "sign": 1 }, { "id": 6, "zero": 2184, "curled": 835,  "sign": 1 } ],
+    "thumb":  [ { "id": 7, "zero": 1896, "curled": 3172, "sign": 1 }, { "id": 8, "zero": 2390, "curled": 1275, "sign": 1 } ]
   }
 }
