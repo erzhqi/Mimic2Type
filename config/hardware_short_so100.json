@@ -1,0 +1,17 @@
+{
+  "calibration_id": "hardware-short-so100-v1",
+  "port": "/dev/cu.usbmodem5B790328661",
+  "baud": 1000000,
+  "arm": {
+    "pan":   { "id": 12, "zero": 152,  "sign": 1 },
+    "lift":  { "id": 11, "zero": 2492, "sign": 1 },
+    "pitch": { "id": 10, "zero": 2967, "sign": 1 },
+    "roll":  { "id": 9,  "zero": 544,  "sign": 1 }
+  },
+  "hand": {
+    "ring":   [ { "id": 1, "zero": 2687, "sign": 1 }, { "id": 2, "zero": 1033, "sign": 1 } ],
+    "middle": [ { "id": 3, "zero": 3060, "sign": 1 }, { "id": 4, "zero": 1317, "sign": 1 } ],
+    "index":  [ { "id": 5, "zero": 3060, "sign": 1 }, { "id": 6, "zero": 833,  "sign": 1 } ],
+    "thumb":  [ { "id": 7, "zero": 2558, "sign": 1 }, { "id": 8, "zero": 988,  "sign": 1 } ]
+  }
+}
