@@ -2,6 +2,11 @@
   "calibration_id": "hardware-short-so100-v1",
   "port": "/dev/cu.usbmodem5B790328661",
   "baud": 1000000,
+  "offsets_deg": {
+    "pan": 3.7,
+    "lift": -6.8,
+    "pitch": 10.2
+  },
   "arm": {
     "pan":   { "id": 12, "zero": 2048, "sign": -1 },
     "lift":  { "id": 11, "zero": 3238, "sign": -1 },
