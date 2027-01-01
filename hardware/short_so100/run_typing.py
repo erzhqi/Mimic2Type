@@ -98,8 +98,8 @@ class TypingRig:
         self.all_ids = [v["id"] for v in cfg["arm"].values()] + [
             s["id"] for pair in cfg["hand"].values() for s in pair
         ]
-        self.arm_speed = int(250 * args.speed)
-        self.finger_speed = int(400 * args.speed)
+        self.arm_speed = int(args.arm_speed)
+        self.finger_speed = int(args.finger_speed)
         self.current_row = None
 
     def set_finger(self, name: str, flex_sim: float, abd_sim: float = 0.0):
@@ -109,15 +109,15 @@ class TypingRig:
         s1, s2 = self.cfg["hand"][name]
         p1 = s1["zero"] + s1["sign"] * (m1_rad * RAD_TO_STEPS)
         p2 = s2["zero"] + s2["sign"] * (m2_rad * RAD_TO_STEPS)
-        self.bus.move(s1["id"], p1, speed=self.finger_speed, accel=20)
-        self.bus.move(s2["id"], p2, speed=self.finger_speed, accel=20)
+        self.bus.move(s1["id"], p1, speed=self.finger_speed, accel=45)
+        self.bus.move(s2["id"], p2, speed=self.finger_speed, accel=45)
 
     def park_hand(self):
         for name in ("index", "middle", "ring"):
             self.set_finger(name, -0.86, 0.0)
-        self.set_finger("thumb", 0.0, 0.0)
+        self.set_finger("thumb", 0.85, 0.0)
 
-    def move_arm(self, pan: float, lift: float, pitch: float, roll: float, wait: float = 1.6):
+    def move_arm(self, pan: float, lift: float, pitch: float, roll: float, wait: float = 1.8):
         off = self.cfg.get("offsets_deg", {})
         targets = {
             "pan": pan + off.get("pan", 0.0) + self.args.pan_offset,
@@ -128,8 +128,8 @@ class TypingRig:
         for name, deg in targets.items():
             j = self.cfg["arm"][name]
             steps = j["zero"] + j["sign"] * (deg * DEG_TO_STEPS)
-            self.bus.move(j["id"], steps, speed=self.arm_speed, accel=15)
-        time.sleep(wait / self.args.speed)
+            self.bus.move(j["id"], steps, speed=self.arm_speed, accel=10)
+        time.sleep(wait)
 
     def go_row(self, row: str):
         if row == self.current_row:
@@ -137,31 +137,54 @@ class TypingRig:
         pan, lift, pitch, roll = self.rows[row]["arm_deg"]
         if self.current_row is None:
             print(f"Approaching row {row} from above...")
-            self.move_arm(pan, lift + 12.0, pitch, roll, wait=1.6)
+            self.move_arm(pan, lift + 12.0, pitch, roll, wait=1.8)
         print(f"Moving arm to row {row} ({pan:.1f}°, {lift:.1f}°, {pitch:.1f}°, {roll:.1f}°)...")
-        self.move_arm(pan, lift, pitch, roll, wait=1.4)
+        self.move_arm(pan, lift, pitch, roll, wait=1.8)
         self.current_row = row
 
     def tap(self, key: str):
         row = next((r for r in self.rows if key in r), None)
         if row is None:
             raise ValueError(f"Unsupported key {key!r} (use digits 0-9)")
+        pan, lift, pitch, roll = self.rows[row]["arm_deg"]
+        t = self.rows[row]["taps"][key]
+        finger = FINGER_NAMES[t["finger"]]
+        abd = t["abd"] * self.args.abd_sign * self.args.abd_scale
+        abd += self.cfg.get("finger_abd_offset", {}).get(finger, 0.0)
+
+        press_extra = self.args.press_extra + self.cfg.get("finger_press_offset", {}).get(finger, 0.0)
+
+        if self.args.lift_between > 0:
+            # Lift arm clear, position finger in the air, lower to tap, then lift back up
+            print(f"Tap '{key}' ({finger} finger) [arm lift-and-press]...")
+            self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=1.0)
+            self.current_row = row
+            if self.args.hover_only:
+                time.sleep(self.args.hold_press)
+                return
+            self.set_finger(finger, t["flex_approach"], abd)
+            time.sleep(0.3)
+            self.move_arm(pan, lift, pitch, roll, wait=0.9)
+            self.set_finger(finger, t["flex_press"] + press_extra, abd)
+            time.sleep(self.args.hold_press)
+            # Snap finger straight up immediately while lifting the arm
+            self.set_finger(finger, -0.86, 0.0)
+            self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=0.9)
+            return
+
         self.go_row(row)
         if self.args.hover_only:
             time.sleep(self.args.hold_press)
             return
-        t = self.rows[row]["taps"][key]
-        finger = FINGER_NAMES[t["finger"]]
-        abd = t["abd"] * self.args.abd_sign
         print(f"Tap '{key}' ({finger} finger)...")
         self.set_finger(finger, t["flex_approach"], abd)
-        time.sleep(0.8 / self.args.speed)
+        time.sleep(0.35)
         self.set_finger(finger, t["flex_press"] + self.args.press_extra, abd)
         time.sleep(self.args.hold_press)
         self.set_finger(finger, t["flex_approach"], abd)
-        time.sleep(0.5 / self.args.speed)
+        time.sleep(0.25)
         self.set_finger(finger, -0.86, 0.0)
-        time.sleep(0.6 / self.args.speed)
+        time.sleep(0.35)
 
     def release_all(self):
         for sid in self.all_ids:
@@ -192,13 +215,16 @@ def main():
     p.add_argument("--sequence", default="5", help="Digits to type, e.g. 5, 456, 0123456789 (or '' to just park)")
     p.add_argument("--config", type=Path, default=DEFAULT_CFG)
     p.add_argument("--screen", type=Path, default=DEFAULT_SCREEN)
-    p.add_argument("--speed", type=float, default=1.0, help="Speed multiplier (default 1.0)")
-    p.add_argument("--hold-press", type=float, default=0.5, help="Seconds to hold each key press")
+    p.add_argument("--arm-speed", type=int, default=200, help="Arm servo speed in steps/s (slow = smooth, no bounce)")
+    p.add_argument("--finger-speed", type=int, default=1500, help="Finger servo speed in steps/s (snappy taps)")
+    p.add_argument("--hold-press", type=float, default=0.15, help="Seconds to hold each key press")
     p.add_argument("--pan-offset", type=float, default=0.0, help="Extra pan offset in deg")
     p.add_argument("--lift-offset", type=float, default=0.0, help="Extra lift offset in deg (negative = lower)")
     p.add_argument("--pitch-offset", type=float, default=0.0, help="Extra pitch offset in deg")
     p.add_argument("--press-extra", type=float, default=0.0, help="Extra finger flexion on press (rad)")
     p.add_argument("--abd-sign", type=float, default=1.0, help="Set to -1 if side-to-side finger motion is flipped")
+    p.add_argument("--abd-scale", type=float, default=0.25, help="Scale side-to-side finger swing (0 = straight down)")
+    p.add_argument("--lift-between", type=float, default=12.0, help="Lift arm by N deg between every key tap")
     p.add_argument("--hover-only", action="store_true", help="Only hover over rows without pressing")
     p.add_argument("--no-hold", action="store_true", help="Turn arm torque OFF when done (default keeps arm locked upright)")
     p.add_argument("--release", action="store_true", help="Immediately turn torque OFF on all 12 servos and exit")
