@@ -153,6 +153,14 @@ class TypingRig:
         abd += self.cfg.get("finger_abd_offset", {}).get(finger, 0.0)
 
         press_extra = self.args.press_extra + self.cfg.get("finger_press_offset", {}).get(finger, 0.0)
+        fa = self.cfg.get("finger_arm_offset", {}).get(finger, {})
+        ro = self.cfg.get("row_offsets_deg", {}).get(row, {})
+        ko = self.cfg.get("key_offsets", {}).get(key, {})
+        abd += ko.get("abd", 0.0)
+        press_extra += ko.get("press", 0.0)
+        pan += ro.get("pan", 0.0) + ko.get("pan", 0.0)
+        lift += fa.get("lift", 0.0) + ro.get("lift", 0.0) + ko.get("lift", 0.0)
+        pitch += fa.get("pitch", 0.0) + ro.get("pitch", 0.0) + ko.get("pitch", 0.0)
 
         if self.args.lift_between > 0:
             # Lift arm clear, position finger in the air, lower to tap, then lift back up
@@ -167,8 +175,9 @@ class TypingRig:
             self.move_arm(pan, lift, pitch, roll, wait=0.9)
             self.set_finger(finger, t["flex_press"] + press_extra, abd)
             time.sleep(self.args.hold_press)
-            # Snap finger straight up immediately while lifting the arm
+            # Snap finger straight up immediately, then lift the arm
             self.set_finger(finger, -0.86, 0.0)
+            time.sleep(0.08)
             self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=0.9)
             return
 
