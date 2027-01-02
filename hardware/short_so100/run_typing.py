@@ -128,7 +128,7 @@ class TypingRig:
         for name, deg in targets.items():
             j = self.cfg["arm"][name]
             steps = j["zero"] + j["sign"] * (deg * DEG_TO_STEPS)
-            self.bus.move(j["id"], steps, speed=self.arm_speed, accel=10)
+            self.bus.move(j["id"], steps, speed=self.arm_speed, accel=12)
         time.sleep(wait)
 
     def go_row(self, row: str):
@@ -165,20 +165,21 @@ class TypingRig:
         if self.args.lift_between > 0:
             # Lift arm clear, position finger in the air, lower to tap, then lift back up
             print(f"Tap '{key}' ({finger} finger) [arm lift-and-press]...")
-            self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=1.0)
+            hover_wait = 1.4 if self.current_row is None else 0.9
+            self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=hover_wait)
             self.current_row = row
             if self.args.hover_only:
                 time.sleep(self.args.hold_press)
                 return
             self.set_finger(finger, t["flex_approach"], abd)
-            time.sleep(0.3)
-            self.move_arm(pan, lift, pitch, roll, wait=0.9)
+            time.sleep(0.25)
+            self.move_arm(pan, lift, pitch, roll, wait=0.8)
             self.set_finger(finger, t["flex_press"] + press_extra, abd)
             time.sleep(self.args.hold_press)
             # Snap finger straight up immediately, then lift the arm
             self.set_finger(finger, -0.86, 0.0)
             time.sleep(0.08)
-            self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=0.9)
+            self.move_arm(pan, lift + self.args.lift_between, pitch, roll, wait=0.8)
             return
 
         self.go_row(row)
@@ -224,9 +225,9 @@ def main():
     p.add_argument("--sequence", default="5", help="Digits to type, e.g. 5, 456, 0123456789 (or '' to just park)")
     p.add_argument("--config", type=Path, default=DEFAULT_CFG)
     p.add_argument("--screen", type=Path, default=DEFAULT_SCREEN)
-    p.add_argument("--arm-speed", type=int, default=200, help="Arm servo speed in steps/s (slow = smooth, no bounce)")
+    p.add_argument("--arm-speed", type=int, default=230, help="Arm servo speed in steps/s (slow = smooth, no bounce)")
     p.add_argument("--finger-speed", type=int, default=1500, help="Finger servo speed in steps/s (snappy taps)")
-    p.add_argument("--hold-press", type=float, default=0.15, help="Seconds to hold each key press")
+    p.add_argument("--hold-press", type=float, default=0.14, help="Seconds to hold each key press")
     p.add_argument("--pan-offset", type=float, default=0.0, help="Extra pan offset in deg")
     p.add_argument("--lift-offset", type=float, default=0.0, help="Extra lift offset in deg (negative = lower)")
     p.add_argument("--pitch-offset", type=float, default=0.0, help="Extra pitch offset in deg")
